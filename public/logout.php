@@ -5,5 +5,5 @@ require_once $_SERVER["DOCUMENT_ROOT"] . "/proefexamen_SD_26/server/db/auth.php"
 $_SESSION = [];
 session_destroy();
 
-header('Location: homepage.php');
+header('Location: home.php');
 exit;

@@ -6,5 +6,9 @@
                 echo htmlspecialchars($_SESSION['user_name']);
             } ?>
         </li>
+        <li><?php if (isset($_SESSION['user_name'])) {
+                echo '<a href="/Eindexamen2026/public/logout.php">Logout</a>';
+            } ?>
+        </li>
     </ul>
 </header>
