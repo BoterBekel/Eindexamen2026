@@ -1,5 +1,4 @@
 CREATE DATABASE IF NOT EXISTS `Eindexamen2026`;
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `Eindexamen2026`;
 
 CREATE TABLE IF NOT EXISTS `Houses` (
@@ -91,10 +90,4 @@ INSERT IGNORE INTO `vacation_days` (`holiday_name`, `region`, `start_date`, `end
 ('Kerstvakantie', 'Noord', '2026-12-19', '2027-01-03'),
 ('Voorjaarsvakantie', 'Noord', '2027-02-20', '2027-02-28'),
 ('Meivakantie', 'Noord', '2027-04-24', '2027-05-02'),
-('Zomervakantie', 'Noord', '2027-07-10', '2027-08-22');
-('Herfstvakantie', 'Noord', '2027-10-10', '2027-10-18'),
-('Kerstvakantie', 'Noord', '2027-12-19', '2028-01-03'),
-('Voorjaarsvakantie', 'Noord', '2028-02-20', '2028-02-28'),
-('Meivakantie', 'Noord', '2028-04-24', '2028-05-02'),
-('Zomervakantie', 'Noord', '2028-07-10', '2028-08-22');
-
+('Zomervakantie', 'Noord', '2027-07-10', '2027-08-22');\
