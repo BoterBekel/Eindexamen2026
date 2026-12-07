@@ -16,7 +16,9 @@ require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/db/auth.php";
 
 <body>
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/header.php"; ?>
-    <main></main>
+    <main>
+        <a href="login.php"><button>Login</button></a>
+    </main>
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/footer.html"; ?>
 </body>
 
