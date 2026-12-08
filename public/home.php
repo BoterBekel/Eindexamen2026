@@ -17,7 +17,14 @@ require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/db/auth.php";
 <body>
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/header.php"; ?>
     <main>
-        <a href="login.php"><button>Login</button></a>
+        <?php if (!isLoggedIn()): ?>
+            <a href="login.php"><button>Login</button></a>
+        <?php endif; ?>
+        <?php
+        if (isLoggedIn() && currentUser()['role'] === 'admin') {
+            echo '<a href="/Eindexamen2026/public/beheerder"><button>Admin</button></a>';
+        }
+        ?>
     </main>
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/footer.html"; ?>
 </body>
