@@ -296,6 +296,106 @@ a:hover {
     font-weight: bold;
 }
 
+.house--form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.house--book {
+    margin-top: 10px;
+    height: 42px;
+    border: none;
+    border-radius: 6px;
+    background: #2f6f4f;
+    color: #fff;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.house--book:hover {
+    background: #24573d;
+}
+
+/* ---------- booking page (booking.php) ---------- */
+.booking--back a {
+    color: #2f6f4f;
+    font-weight: bold;
+}
+
+.booking--columns {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.booking--columns h2 {
+    margin: 24px 0 12px;
+    font-size: 1.2em;
+}
+
+.booking--columns h2:first-child {
+    margin-top: 0;
+}
+
+.booking--title {
+    margin: 8px 0 12px;
+}
+
+.booking--description {
+    color: #444;
+    line-height: 1.5;
+}
+
+.booking--details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+    margin: 12px 0;
+}
+
+.booking--details dt {
+    font-weight: bold;
+    color: #444;
+}
+
+.booking--periods {
+    margin-top: 4px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.booking--price {
+    font-size: 1em;
+}
+
+.booking--subtotal td {
+    font-weight: bold;
+    border-bottom: 1px solid #eee;
+}
+
+.booking--form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.booking--account {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.booking--account[hidden] {
+    display: none;
+}
+
+.booking--confirmation {
+    max-width: 640px;
+}
+
 @media (max-width: 800px) {
     .search--form {
         grid-template-columns: 1fr 1fr;
@@ -303,5 +403,9 @@ a:hover {
 
     .search--button {
         grid-column: 1 / -1;
+    }
+
+    .booking--columns {
+        grid-template-columns: 1fr;
     }
 }
