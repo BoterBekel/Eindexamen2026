@@ -25,3 +25,283 @@ a:hover {
 .absolute {
     position: absolute;
 }
+
+/* ---------- search (home.php) ---------- */
+.search--main {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.search--account {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.search--account button {
+    padding: 8px 16px;
+    border: 1px solid #2f6f4f;
+    border-radius: 6px;
+    background: #fff;
+    color: #2f6f4f;
+    cursor: pointer;
+}
+
+.search--panel {
+    padding: 24px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.search--panel h1,
+.search--panel h2 {
+    margin-bottom: 16px;
+    color: #1f3d2f;
+}
+
+.search--form {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) auto;
+    gap: 16px;
+    align-items: end;
+}
+
+.search--field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.search--field label {
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #444;
+}
+
+.search--field input,
+.search--field select {
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-size: 1em;
+    background: #fff;
+}
+
+.search--field input:focus,
+.search--field select:focus {
+    outline: none;
+    border-color: #2f6f4f;
+    box-shadow: 0 0 0 3px rgba(47, 111, 79, 0.2);
+}
+
+.search--button {
+    height: 42px;
+    padding: 0 28px;
+    border: none;
+    border-radius: 6px;
+    background: #2f6f4f;
+    color: #fff;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.search--button:hover {
+    background: #24573d;
+}
+
+.search--checkbox {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95em;
+    color: #444;
+    cursor: pointer;
+}
+
+.search--checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: #2f6f4f;
+}
+
+.search--hint {
+    margin-top: 14px;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.search--errors {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-left: 4px solid #c0392b;
+    border-radius: 4px;
+    background: #fdecea;
+    color: #8e2a20;
+}
+
+.search--badge {
+    margin-left: 8px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: #e3f0e8;
+    color: #2f6f4f;
+    font-size: 0.6em;
+    vertical-align: middle;
+}
+
+.house--list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.house--card {
+    padding: 16px;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: box-shadow 0.15s;
+}
+
+.house--card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.house--type {
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: bold;
+    color: #fff;
+}
+
+.house--type-T {
+    background: #3a7ca5;
+}
+
+.house--type-W {
+    background: #d17a22;
+}
+
+/* ---------- date picker (flatpickr) ---------- */
+/* the highlighted days that can be chosen */
+.flatpickr-day.is-available {
+    background: #e3f0e8;
+    border-color: #e3f0e8;
+    color: #1f3d2f;
+    font-weight: bold;
+}
+
+.flatpickr-day.is-available:hover {
+    background: #c6e2d0;
+    border-color: #c6e2d0;
+}
+
+.flatpickr-day.is-in-stay {
+    background: #f1f7f3;
+    border-color: #f1f7f3;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+    background: #2f6f4f;
+    border-color: #2f6f4f;
+    color: #fff;
+}
+
+.calendar--legend {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1px solid #2f6f4f;
+    border-radius: 3px;
+    background: #e3f0e8;
+    vertical-align: middle;
+}
+
+/* ---------- search results with price ---------- */
+.house--list {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.house--card h3 {
+    font-size: 1.1em;
+}
+
+.house--available {
+    font-size: 0.9em;
+    color: #2f6f4f;
+    font-weight: bold;
+}
+
+.house--choice {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #444;
+}
+
+.house--select {
+    height: 38px;
+    padding: 0 8px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-size: 1em;
+    font-weight: normal;
+}
+
+.house--price {
+    width: 100%;
+    margin-top: 8px;
+    border-collapse: collapse;
+    font-size: 0.9em;
+}
+
+.house--price td {
+    padding: 4px 0;
+}
+
+.house--price td:last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.house--price tr[hidden] {
+    display: none;
+}
+
+.house--discount td {
+    color: #2f6f4f;
+}
+
+.house--total td {
+    padding-top: 8px;
+    border-top: 1px solid #ddd;
+    font-size: 1.15em;
+    font-weight: bold;
+}
+
+@media (max-width: 800px) {
+    .search--form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search--button {
+        grid-column: 1 / -1;
+    }
+}
