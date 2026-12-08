@@ -61,16 +61,16 @@ CREATE TABLE IF NOT EXISTS `reservations` (
   `price` DECIMAL(10, 2) NOT NULL,
   `reservation_number` VARCHAR(20) NOT NULL,
   `preference_booking` BOOLEAN NOT NULL DEFAULT FALSE,
+  `status` ENUM('pending', 'confirmed', 'cancelled') NOT NULL DEFAULT 'pending',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   FOREIGN KEY (`tenant_id`) REFERENCES `users`(`id`),
   FOREIGN KEY (`house_id`) REFERENCES `Houses`(`id`)
 ) ENGINE=InnoDB;
 
-INSERT INTO `reservations` (`tenant_id`, `house_id`, `start_date`, `end_date`, `price`, `reservation_number`, `preference_booking`) VALUES 
-(1, 1, '2024-07-01 14:00:00', '2024-07-08 10:00:00', 500.00, 'RES1234567890', FALSE),
-(2, 1, '2024-08-15 14:00:00', '2024-08-22 10:00:00', 600.00, 'RES0987654321', TRUE);
-
+INSERT INTO `reservations` (`tenant_id`, `house_id`, `start_date`, `end_date`, `price`, `reservation_number`, `status`, `preference_booking`) VALUES
+(1, 1, '2024-07-01 14:00:00', '2024-07-08 10:00:00', 500.00, 'RES1234567890', 'confirmed', FALSE),
+(2, 1, '2024-08-15 14:00:00', '2024-08-22 10:00:00', 600.00, 'RES0987654321', 'confirmed', TRUE);
 
 
 
