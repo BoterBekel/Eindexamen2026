@@ -90,4 +90,4 @@ INSERT IGNORE INTO `vacation_days` (`holiday_name`, `region`, `start_date`, `end
 ('Kerstvakantie', 'Noord', '2026-12-19', '2027-01-03'),
 ('Voorjaarsvakantie', 'Noord', '2027-02-20', '2027-02-28'),
 ('Meivakantie', 'Noord', '2027-04-24', '2027-05-02'),
-('Zomervakantie', 'Noord', '2027-07-10', '2027-08-22');\
+('Zomervakantie', 'Noord', '2027-07-10', '2027-08-22');

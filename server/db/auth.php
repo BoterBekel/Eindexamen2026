@@ -43,10 +43,10 @@ function requireLogin(string $location = 'homepage'): void
 // }
 
 // Redirect to front page if logged in, but not an admin.
-function requireAdmin(): void
+function requireAdmin(string $location = 'homepage'): void
 {
     if (!isLoggedIn() || currentUser()['role'] !== 'admin') {
-        header('Location: homepage.php');
+        header('Location: ' . $location . '.php');
         exit;
     }
 }
