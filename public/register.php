@@ -3,7 +3,7 @@ require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/db/database.php
 require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/db/auth.php";
 
 if (isLoggedIn()) {
-    header("Location: homepage.php");
+    header("Location: home.php");
     exit();
 }
 

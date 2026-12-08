@@ -132,8 +132,9 @@ $houses = $pdo->query(
      FROM Houses ORDER BY type, house_number'
 )->fetchAll();
 
+// homeowners appearing in this list IS INTENTIONAL, DONT BOTHER ME ABOUT IT AAAAAAAAA
 $customers = $pdo->query(
-    "SELECT id, name, email FROM users WHERE role = 'customer' ORDER BY name"
+    "SELECT id, name, email FROM users WHERE role != 'admin' ORDER BY name"
 )->fetchAll();
 
 $reservations = $pdo->query(
@@ -246,7 +247,7 @@ function money($amount): string
             <a href="#bewegingen">Aankomst en vertrek</a>
         </nav>
 
-        <section id="reserveringen">
+        <section id="reserveringen" class="beheerder-card">
             <h2><?= $edit ? 'Reservering wijzigen' : 'Nieuwe reservering' ?></h2>
             <form class="reservation-form" method="post">
                 <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
@@ -255,16 +256,26 @@ function money($amount): string
                     <input type="hidden" name="reservation_id" value="<?= h($edit['id']) ?>">
                 <?php endif; ?>
 
+
+                <label for="tenant-search">Zoek gast
+                    <input
+                        name="tenant_search"
+                        type="search"
+                        id="tenant-search"
+                        placeholder="Zoek op naam of e-mailadres, en klik dan op de lijst"></label>
+
                 <label>Gast
-                    <select name="tenant_id" required>
+                    <select name="tenant_id" id="tenant-select" required>
                         <option value="">Kies een gast</option>
                         <?php foreach ($customers as $customer): ?>
                             <option value="<?= h($customer['id']) ?>" <?= $edit && (int) $edit['tenant_id'] === (int) $customer['id'] ? 'selected' : '' ?>>
                                 <?= h($customer['name']) ?> (<?= h($customer['email']) ?>)
                             </option>
                         <?php endforeach; ?>
+
                     </select>
                 </label>
+
                 <label>Huis
                     <select name="house_id" required>
                         <option value="">Kies een huis</option>
@@ -334,7 +345,7 @@ function money($amount): string
             </div>
         </section>
 
-        <section id="inkomsten">
+        <section id="inkomsten" class="beheerder-card">
             <h2>Omzet</h2>
             <p class="total">Totale omzet in <?php echo date('Y'); ?>: <strong><?= money($totalRevenue) ?></strong></p>
             <div class="table-wrap">
@@ -381,7 +392,7 @@ function money($amount): string
             </div>
         </section> -->
 
-        <section id="beschikbaarheid">
+        <section id="beschikbaarheid" class="beheerder-card">
             <h2>Beschikbaarheid</h2>
             <h3>Huidige status per huis</h3>
             <div class="table-wrap">
@@ -432,6 +443,10 @@ function money($amount): string
                     </tbody>
                 </table>
             </div>
+
+        </section>
+
+        <section id="bezetting" class="beheerder-card">
             <p>Alle komende en lopende bezette periodes:</p>
             <div class="table-wrap">
                 <table>
@@ -459,7 +474,7 @@ function money($amount): string
             </div>
         </section>
 
-        <section id="bewegingen">
+        <section id="bewegingen" class="beheerder-card">
             <h2>Aankomsten en vertrekken (komende 90 dagen)</h2>
             <div class="table-wrap">
                 <table>
@@ -487,5 +502,25 @@ function money($amount): string
     </main>
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/Eindexamen2026/public/partials/footer.html'; ?>
 </body>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const search = document.getElementById('tenant-search');
+        const select = document.getElementById('tenant-select');
+
+        search.addEventListener('input', () => {
+            const query = search.value.trim().toLowerCase();
+            const selected = select.selectedOptions[0];
+
+            if (selected && selected.value && !selected.textContent.toLowerCase().includes(query)) {
+                select.value = '';
+            }
+
+            for (const option of select.options) {
+                option.hidden = option.value !== '' &&
+                    !option.textContent.toLowerCase().includes(query);
+            }
+        });
+    });
+</script>
 
 </html>

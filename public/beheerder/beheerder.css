@@ -112,6 +112,12 @@
     color: #555;
 }
 
+.beheerder-card {
+    max-height: 90vh;
+    overflow-y: auto; /* Enables vertical scrolling */
+    padding: 5px 0;
+}
+
 @media (max-width: 800px) {
     .reservation-form {
         grid-template-columns: 1fr;
