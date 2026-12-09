@@ -60,11 +60,11 @@ function requireOwner(string $location = 'homepage'): void
     }
 }
 
-// function orderRequireCustomer(string $location = 'homepage'): void
-// {
-//     if (isLoggedIn() && currentUser()['role'] !== 'employee' && currentUser()['role'] !== 'admin') {
-//         // test
-//     } else {
-//         header('Location: ' . $location . '.php');
-//     }
-// }
+function orderRequireCustomer(string $location = 'home'): void
+{
+    if (!isLoggedIn() || (currentUser()['role'] == 'customer')) {
+        // test
+    } else {
+        header('Location: ' . $location . '.php');
+    }
+}

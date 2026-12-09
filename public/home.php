@@ -80,7 +80,7 @@ if ($isSearching) {
             </div>
         <?php elseif (isLoggedIn() && currentUser()['role'] === 'owner'): ?>
             <div class="search--account">
-                <a href="/Eindexamen2026/public/eigenaar"><button>Mijn huisje</button></a>
+                <a href="/Eindexamen2026/public/eigenaar"><button>Mijn huis</button></a>
             </div>
         <?php endif; ?>
 
@@ -146,7 +146,15 @@ if ($isSearching) {
                     <?php foreach ($houseGroups as $group): ?>
                         <article class="house--card" data-total="<?php echo $group['price']['total']; ?>">
                             <span class="house--type house--type-<?php echo htmlspecialchars($group['type']); ?>"><?php echo htmlspecialchars($group['type']); ?>-huis</span>
-                            <h3><?php echo htmlspecialchars($group['type']); ?>-huis voor <?php echo htmlspecialchars($group['capacity']); ?> personen</h3>
+                            <h3><?php
+                                if ($group['type'] == 'T') {
+                                    echo 'Blokhut';
+                                } elseif ($group['type'] == 'W') {
+                                    echo 'Stenen huis';
+                                } else {
+                                    echo htmlspecialchars($group['type']);
+                                }
+                                ?> voor <?php echo htmlspecialchars($group['capacity']); ?> personen</h3>
                             <p><?php echo htmlspecialchars($group['double_beds']); ?> tweepersoonsbed(den), <?php echo htmlspecialchars($group['single_beds']); ?> eenpersoonsbed(den)</p>
                             <p><?php echo $group['pets_allowed'] ? 'Huisdieren toegestaan' : 'Geen huisdieren'; ?></p>
                             <p class="house--available"><?php echo count($group['houses']); ?> beschikbaar</p>

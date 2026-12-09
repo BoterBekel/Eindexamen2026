@@ -8,6 +8,7 @@ require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/db/auth.php";
 require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/booking.php";
 require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/mail/mail.php";
 
+orderRequireCustomer();
 // ---------------------------------------------------------------------------
 // Read the choice from the search page
 // ---------------------------------------------------------------------------
@@ -268,7 +269,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // save the customer details in the users table, every reservation belongs to a user (tenant_id)
             // without an account the password stays empty, so nobody can log in with it
-            $passwordHash = $createAccount ? password_hash($password, PASSWORD_DEFAULT) : '';
+            $passwordHash = $createAccount ? password_hash($password, PASSWORD_DEFAULT) : hexdec(random_bytes(16)); // random password for customers without an account
 
             if (isLoggedIn()) {
                 // logged in: update the details of the own account
@@ -427,7 +428,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="booking--columns">
                 <!-- information about the house -->
                 <section class="search--panel">
-                    <span class="house--type house--type-<?php echo htmlspecialchars($house['type']); ?>"><?php echo htmlspecialchars(houseTypeName($house['type'])); ?></span>
+                    <span class="house--type house--type-<?php echo htmlspecialchars($house['type']); ?>"><?php echo htmlspecialchars($house['type']); ?>-huis</span>
                     <h1 class="booking--title">
                         <?php if ($hasPreference): ?>
                             <?php echo htmlspecialchars(houseTypeName($house['type'])); ?> <?php echo htmlspecialchars($house['house_number']); ?>
