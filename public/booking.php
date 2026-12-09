@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/db/database.php";
 require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/db/auth.php";
 require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/booking.php";
+require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/server/mail/mail.php";
 
 // ---------------------------------------------------------------------------
 // Read the choice from the search page
@@ -330,6 +331,20 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['own_reservations'][] = $reservationNumber;
             $_SESSION['last_booking_at'] = time();
 
+            // send a confirmation email to the customer (the booking is already saved, also when this fails)
+            $mailSent = sendBookingConfirmation([
+                'email'              => $customer['email'],
+                'name'               => $customer['name'],
+                'house'              => houseTypeName($house['type']) . ' ' . $house['house_number'],
+                'period'             => formatDate(DateTime::createFromFormat('!Y-m-d', $arrival)) . ' t/m '
+                    . formatDate(DateTime::createFromFormat('!Y-m-d', $departure)) . ' (' . describePeriods($periods) . ')',
+                'total'              => formatMoney($price['total']),
+                'reservation_number' => $reservationNumber,
+            ]);
+
+            // remember the result to show it on the confirmation page
+            $_SESSION['confirmation_mail'][$reservationNumber] = $mailSent ? $customer['email'] : false;
+
             header('Location: booking.php?reservation=' . urlencode($reservationNumber));
             exit;
         } catch (RuntimeException $exception) {
@@ -364,6 +379,13 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- confirmation after booking -->
             <section class="search--panel booking--confirmation">
                 <h1>Je reservering is opgeslagen</h1>
+
+                <?php $mailTo = $_SESSION['confirmation_mail'][$reservation['reservation_number']] ?? null; ?>
+                <?php if ($mailTo): ?>
+                    <p class="booking--notice">We hebben een bevestiging gestuurd naar <strong><?php echo htmlspecialchars($mailTo); ?></strong>.</p>
+                <?php elseif ($mailTo === false): ?>
+                    <p class="search--errors">De bevestigingsmail kon niet worden verstuurd. Bewaar je reserveringsnummer goed.</p>
+                <?php endif; ?>
                 <p>Reserveringsnummer: <strong><?php echo htmlspecialchars($reservation['reservation_number']); ?></strong></p>
 
                 <dl class="booking--details">
