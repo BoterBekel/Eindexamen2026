@@ -28,6 +28,36 @@ $price       = null;
 $periods     = [];
 $reservation = null;
 
+function isValidIban(string $iban): bool
+{
+    $iban = strtoupper(preg_replace('/\s+/', '', $iban));
+
+    if (!preg_match('/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/', $iban)) {
+        return false;
+    }
+
+    $length = strlen($iban);
+    if ($length < 15 || $length > 34) {
+        return false;
+    }
+
+    $rearranged = substr($iban, 4) . substr($iban, 0, 4);
+    $numericIban = '';
+
+    foreach (str_split($rearranged) as $character) {
+        $numericIban .= ctype_alpha($character)
+            ? (string) (ord($character) - ord('A') + 10)
+            : $character;
+    }
+
+    $remainder = 0;
+    foreach (str_split($numericIban) as $digit) {
+        $remainder = ($remainder * 10 + (int) $digit) % 97;
+    }
+
+    return $remainder === 1;
+}
+
 // link back to the search page with the same search criteria
 $searchUrl = 'home.php?' . http_build_query([
     'arrival'    => $arrival,
@@ -85,8 +115,10 @@ if (!isset($_GET['reservation'])) {
                 if ($chosen) {
                     $others = findAvailableHouses($pdo, $arrival, $departure, (int) $guests, $chosen['type'], $hasPet);
                     foreach ($others as $other) {
-                        if ($other['capacity'] == $chosen['capacity'] && $other['pets_allowed'] == $chosen['pets_allowed']
-                            && $other['double_beds'] == $chosen['double_beds'] && $other['single_beds'] == $chosen['single_beds']) {
+                        if (
+                            $other['capacity'] == $chosen['capacity'] && $other['pets_allowed'] == $chosen['pets_allowed']
+                            && $other['double_beds'] == $chosen['double_beds'] && $other['single_beds'] == $chosen['single_beds']
+                        ) {
                             $house = $other;
                             break;
                         }
@@ -110,17 +142,21 @@ if (!isset($_GET['reservation'])) {
 // Booking form
 // ---------------------------------------------------------------------------
 
-$customer = ['name' => '', 'address' => '', 'city' => '', 'email' => '', 'phone' => ''];
+$customer = ['name' => '', 'address' => '', 'city' => '', 'email' => '', 'phone' => '', 'postal_code' => '', 'bank_account' => ''];
 $createAccount = false;
+$hasRecentBooking = isset($_SESSION['last_booking_at'])
+    && (int) $_SESSION['last_booking_at'] >= time() - 3600;
 
 // fill in the details of a logged in customer
 if (isLoggedIn()) {
-    $statement = $pdo->prepare('SELECT name, email, phone, area FROM users WHERE id = ?');
+    $statement = $pdo->prepare('SELECT name, email, phone, area, postal_code, bank_account_nr FROM users WHERE id = ?');
     $statement->execute([currentUser()['id']]);
     if ($user = $statement->fetch()) {
         $customer['name']  = $user['name'];
         $customer['email'] = $user['email'];
         $customer['phone'] = $user['phone'];
+        $customer['postal_code'] = $user['postal_code'];
+        $customer['bank_account'] = $user['bank_account_nr'] ?? '';
 
         // the address and city are saved together in 'area': "street 1, city"
         $position = strrpos($user['area'], ', ');
@@ -140,6 +176,8 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'city'    => trim($_POST['city'] ?? ''),
         'email'   => trim($_POST['email'] ?? ''),
         'phone'   => trim($_POST['phone'] ?? ''),
+        'postal_code' => trim($_POST['postal_code'] ?? ''),
+        'bank_account' => trim($_POST['bank_account'] ?? ''),
     ];
     $createAccount = !isLoggedIn() && isset($_POST['create_account']);
     $password      = $_POST['password'] ?? '';
@@ -154,8 +192,20 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($customer['city'] === '') {
         $formErrors[] = 'Vul je woonplaats in.';
     }
+    if ($customer['postal_code'] === '') {
+        $formErrors[] = 'Vul je postcode in.';
+    }
+    if ($customer['bank_account'] !== '') {
+        $customer['bank_account'] = strtoupper(preg_replace('/\s+/', '', $customer['bank_account']));
+        if (!isValidIban($customer['bank_account'])) {
+            $formErrors[] = 'Vul een geldig IBAN bankrekeningnummer in.';
+        }
+    }
+    if (empty($customer['bank_account'])) {
+        $formErrors[] = 'Vul je bankrekeningnummer in.';
+    }
 
-    // address and city are saved together in users.area (max 50 characters)
+    // adress and city are saved together in users.area (max 50 characters)
     $area = $customer['address'] . ', ' . $customer['city'];
     if (strlen($area) > 50) {
         $formErrors[] = 'Je adres en woonplaats zijn samen te lang (maximaal 48 tekens).';
@@ -178,6 +228,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // is there already a customer with this email address?
     // customers that booked without an account have an empty password (they can't log in)
+    // to be replaced with a auto generated password for extra security.
     $existingUser = null;
     if (!isLoggedIn()) {
         $statement = $pdo->prepare('SELECT id, password FROM users WHERE email = ?');
@@ -187,6 +238,18 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($existingUser !== null && $existingUser['password'] !== '') {
             $formErrors[] = 'Er bestaat al een account met dit e-mailadres. Log eerst in om te boeken.';
         }
+    }
+
+    // check to see if this order has already been placed, like when the user goes back to the previous page
+    // after the booking is completed, and then clicks the "book" button again
+    $statement = $pdo->prepare(
+        'SELECT COUNT(*) FROM reservations r
+             JOIN users u ON u.id = r.tenant_id
+             WHERE u.email = ? AND r.house_id = ? AND r.start_date = ? AND r.end_date = ?'
+    );
+    $statement->execute([$customer['email'], $house['id'], $arrival . ' 14:00:00', $departure . ' 10:00:00']);
+    if ((int) $statement->fetchColumn() > 0) {
+        $formErrors[] = 'Je hebt deze reservering al geplaatst.';
     }
 
     if (empty($formErrors)) {
@@ -209,13 +272,13 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             if (isLoggedIn()) {
                 // logged in: update the details of the own account
                 $tenantId  = (int) currentUser()['id'];
-                $statement = $pdo->prepare('UPDATE users SET name = ?, phone = ?, area = ? WHERE id = ?');
-                $statement->execute([$customer['name'], $customer['phone'], $area, $tenantId]);
+                $statement = $pdo->prepare('UPDATE users SET name = ?, phone = ?, area = ?, postal_code = ?, bank_account_nr = ? WHERE id = ?');
+                $statement->execute([$customer['name'], $customer['phone'], $area, $customer['postal_code'], $customer['bank_account'], $tenantId]);
             } elseif ($existingUser !== null) {
                 // booked before without an account: update the details (and set a password for a new account)
                 $tenantId  = (int) $existingUser['id'];
-                $statement = $pdo->prepare('UPDATE users SET name = ?, password = ?, phone = ?, area = ? WHERE id = ?');
-                $statement->execute([$customer['name'], $passwordHash, $customer['phone'], $area, $tenantId]);
+                $statement = $pdo->prepare('UPDATE users SET name = ?, password = ?, phone = ?, area = ?, postal_code = ?, bank_account_nr = ? WHERE id = ?');
+                $statement->execute([$customer['name'], $passwordHash, $customer['phone'], $area, $customer['postal_code'], $customer['bank_account'], $tenantId]);
             } else {
                 // new customer
                 $statement = $pdo->prepare(
@@ -227,9 +290,9 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $customer['email'],
                     $passwordHash,
                     $customer['phone'],
-                    '',
+                    $customer['postal_code'],
                     $area,
-                    '',
+                    $customer['bank_account'],
                 ]);
                 $tenantId = (int) $pdo->lastInsertId();
             }
@@ -265,6 +328,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // remember which reservations this visitor made
             $_SESSION['own_reservations'][] = $reservationNumber;
+            $_SESSION['last_booking_at'] = time();
 
             header('Location: booking.php?reservation=' . urlencode($reservationNumber));
             exit;
@@ -310,9 +374,9 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         <?php echo formatDate(new DateTime($reservation['start_date'])); ?> t/m
                         <?php echo formatDate(new DateTime($reservation['end_date'])); ?>
                         (<?php echo htmlspecialchars(describePeriods(getStayPeriods(
-                            new DateTime(substr($reservation['start_date'], 0, 10)),
-                            new DateTime(substr($reservation['end_date'], 0, 10))
-                        ) ?? [])); ?>)
+                                new DateTime(substr($reservation['start_date'], 0, 10)),
+                                new DateTime(substr($reservation['end_date'], 0, 10))
+                            ) ?? [])); ?>)
                     </dd>
                     <dt>Naam</dt>
                     <dd><?php echo htmlspecialchars($reservation['customer_name']); ?></dd>
@@ -454,7 +518,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                     <?php endif; ?>
 
-                    <form class="booking--form" method="POST">
+                    <form class="booking--form" method="POST" data-recent-booking="<?php echo $hasRecentBooking ? 'true' : 'false'; ?>">
                         <div class="search--field">
                             <label for="name">Naam</label>
                             <input type="text" id="name" name="name" maxlength="50" value="<?php echo htmlspecialchars($customer['name']); ?>" required>
@@ -475,7 +539,14 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                             <label for="phone">Telefoonnummer</label>
                             <input type="tel" id="phone" name="phone" maxlength="15" value="<?php echo htmlspecialchars($customer['phone']); ?>" required>
                         </div>
-
+                        <div class="search--field">
+                            <label for="postal_code">Postcode</label>
+                            <input type="text" id="postal_code" name="postal_code" maxlength="10" value="<?php echo htmlspecialchars($customer['postal_code']); ?>" required>
+                        </div>
+                        <div class="search--field">
+                            <label for="bank_account">Bankrekeningnummer</label>
+                            <input type="text" id="bank_account" name="bank_account" maxlength="34" value="<?php echo htmlspecialchars($customer['bank_account']); ?>">
+                        </div>
                         <?php if (!isLoggedIn()): ?>
                             <!-- option to create an account while booking -->
                             <label class="search--checkbox" for="create_account">
@@ -507,6 +578,24 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         document.getElementById('account_fields').hidden = !accountCheckbox.checked;
                     });
                 }
+
+                const bookingForm = document.querySelector('.booking--form');
+                if (bookingForm) {
+                    bookingForm.addEventListener('submit', (event) => {
+                        if (
+                            bookingForm.dataset.recentBooking === 'true'
+                            && !window.confirm('Je hebt in het afgelopen uur al een huisje gereserveerd. Weet je zeker dat je nog een huisje wilt reserveren?')
+                        ) {
+                            event.preventDefault();
+                        }
+                    });
+                }
+
+                window.addEventListener('pageshow', (event) => {
+                    if (event.persisted) {
+                        window.location.reload();
+                    }
+                });
             </script>
         <?php endif; ?>
     </main>

@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = $_POST['phone'] ?? '';
     $postal_code = $_POST['postal_code'] ?? '';
     $area = $_POST['area'] ?? '';
-    $bank_account = $_POST['bank_account'] ?? '';
+    $address = $_POST['address'] ?? '';
 
     if (empty($name)) {
         $errors[] = "Je hebt geen naam ingevuld.";
@@ -45,6 +45,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($confirm != $password) {
         $errors[] = "Je hebt niet hetzelfde wachtwoord ingevoerd.";
     }
+    if (!empty($phone) && !preg_match('/^\+?[0-9]{7,15}$/', $phone)) {
+        $errors[] = "Je hebt geen geldig telefoonnummer ingevuld.";
+    }
+    if (!empty($postal_code) && !preg_match('/^[1-9][0-9]{3}\s?[a-zA-Z]{2}$/', $postal_code)) {
+        $errors[] = "Je hebt geen geldige postcode ingevuld.";
+    }
+    if (!empty($area) && strlen($area) > 100) {
+        $errors[] = "Je woonplaats is te lang. Max 100 tekens.";
+    }
+    if (empty($area)) {
+        $errors[] = "Je hebt geen woonplaats ingevuld.";
+    }
+    if (!empty($address) && strlen($address) > 200) {
+        $errors[] = "Je adres is te lang. Max 200 tekens.";
+    }
+    if (empty($address)) {
+        $errors[] = "Je hebt geen adres ingevuld.";
+    }
 
     $statement = $pdo->prepare("SELECT * FROM `users` WHERE `email` LIKE ?");
     $statement->execute([$email]);
@@ -60,9 +78,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $statement = $pdo->prepare(
                 "INSERT INTO `users` (`name`, `email`, `password`, `phone`, `postal_code`, `area`, `bank_account_nr`)
-        VALUES (?, ?, ?, ?, ?, ?, ?);"
+        VALUES (?, ?, ?, ?, ?, ?, null);"
             );
-            $statement->execute([$name, $email, $hashed, $phone, $postal_code, $area, $bank_account]);
+            $statement->execute([$name, $email, $hashed, $phone, $postal_code, $address . ', ' . $area]);
+            session_regenerate_id(true);
+            $_SESSION['user_id']    = $pdo->lastInsertId();
+            $_SESSION['user_name']  = $name;
+            $_SESSION['user_email'] = $email;
+            $_SESSION['user_role']  = 'customer';
             header("location: login.php?registered");
             exit();
         } catch (Exception $e) {
@@ -112,10 +135,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="text" id="postal_code" name="postal_code" maxlength="10">
 
                 <label for="area">Woonplaats:</label>
-                <input type="text" id="area" name="area" maxlength="100">
+                <input type="text" id="area" name="area" maxlength="50">
 
-                <label for="bank_account">Bankrekeningnummer:</label>
-                <input type="text" id="bank_account" name="bank_account" maxlength="34">
+                <label for="address">Adres:</label>
+                <input type="text" id="address" name="address" maxlength="200">
 
                 <button class=" form--submit--button" type="submit">Registreer</button>
             </form>

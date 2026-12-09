@@ -31,13 +31,13 @@ INSERT INTO `houses` (`type`, `house_number`, `is_rentable`, `capacity`, `cleani
 CREATE TABLE IF NOT EXISTS `users` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(50) NOT NULL,
-  `email` VARCHAR(100) NOT NULL,
+  `email` VARCHAR(100) UNIQUE NOT NULL,
   `role` ENUM('customer', 'owner', 'admin') NOT NULL DEFAULT 'customer',
   `password` VARCHAR(255) NOT NULL,
   `phone` VARCHAR(15) NOT NULL,
   `postal_code` VARCHAR(10) NOT NULL,
-  `area` VARCHAR(50) NOT NULL,
-  `bank_account_nr` VARCHAR(34) NOT NULL,
+  `area` VARCHAR(255) NOT NULL,
+  `bank_account_nr` VARCHAR(34) NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB;
