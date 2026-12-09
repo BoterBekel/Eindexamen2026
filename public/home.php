@@ -99,7 +99,7 @@ if ($isSearching) {
                     <select id="house_type" name="house_type">
                         <option value="all" <?php echo $houseType === 'all' ? 'selected' : ''; ?>>Geen voorkeur</option>
                         <option value="T" <?php echo $houseType === 'T' ? 'selected' : ''; ?>>Blokhut</option>
-                        <option value="W" <?php echo $houseType === 'W' ? 'selected' : ''; ?>>Stenen woning</option>
+                        <option value="W" <?php echo $houseType === 'W' ? 'selected' : ''; ?>>Stenen huis</option>
                     </select>
                 </div>
 
@@ -142,8 +142,8 @@ if ($isSearching) {
                 <div class="house--list">
                     <?php foreach ($houseGroups as $group): ?>
                         <article class="house--card" data-total="<?php echo $group['price']['total']; ?>">
-                            <span class="house--type house--type-<?php echo htmlspecialchars($group['type']); ?>"><?php echo htmlspecialchars(houseTypeName($group['type'])); ?></span>
-                            <h3><?php echo htmlspecialchars(houseTypeName($group['type'])); ?> voor <?php echo htmlspecialchars($group['capacity']); ?> personen</h3>
+                            <span class="house--type house--type-<?php echo htmlspecialchars($group['type']); ?>"><?php echo htmlspecialchars($group['type']); ?>-huis</span>
+                            <h3><?php echo htmlspecialchars($group['type']); ?>-huis voor <?php echo htmlspecialchars($group['capacity']); ?> personen</h3>
                             <p><?php echo htmlspecialchars($group['double_beds']); ?> tweepersoonsbed(den), <?php echo htmlspecialchars($group['single_beds']); ?> eenpersoonsbed(den)</p>
                             <p><?php echo $group['pets_allowed'] ? 'Huisdieren toegestaan' : 'Geen huisdieren'; ?></p>
                             <p class="house--available"><?php echo count($group['houses']); ?> beschikbaar</p>
