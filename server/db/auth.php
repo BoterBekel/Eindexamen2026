@@ -51,6 +51,15 @@ function requireAdmin(string $location = 'homepage'): void
     }
 }
 
+// Redirect to front page if not logged in as a house owner.
+function requireOwner(string $location = 'homepage'): void
+{
+    if (!isLoggedIn() || currentUser()['role'] !== 'owner') {
+        header('Location: ' . $location . '.php');
+        exit;
+    }
+}
+
 // function orderRequireCustomer(string $location = 'homepage'): void
 // {
 //     if (isLoggedIn() && currentUser()['role'] !== 'employee' && currentUser()['role'] !== 'admin') {
