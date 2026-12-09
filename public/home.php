@@ -73,16 +73,12 @@ if ($isSearching) {
 <body class="body">
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/header.php"; ?>
     <main class="search--main">
-        <div class="search--account">
-            <?php if (!isLoggedIn()): ?>
-                <a href="login.php"><button>Login</button></a>
-            <?php endif; ?>
-            <?php
-            if (isLoggedIn() && currentUser()['role'] === 'admin') {
-                echo '<a href="/Eindexamen2026/public/beheerder"><button>Admin</button></a>';
-            }
-            ?>
-        </div>
+        <!-- the login button is in the header, only admins get an extra button here -->
+        <?php if (isLoggedIn() && currentUser()['role'] === 'admin'): ?>
+            <div class="search--account">
+                <a href="/Eindexamen2026/public/beheerder"><button>Admin</button></a>
+            </div>
+        <?php endif; ?>
 
         <!-- search form -->
         <section id="search" class="search--panel">
@@ -102,8 +98,8 @@ if ($isSearching) {
                     <label for="house_type">Soort huisje</label>
                     <select id="house_type" name="house_type">
                         <option value="all" <?php echo $houseType === 'all' ? 'selected' : ''; ?>>Geen voorkeur</option>
-                        <option value="T" <?php echo $houseType === 'T' ? 'selected' : ''; ?>>T-huis</option>
-                        <option value="W" <?php echo $houseType === 'W' ? 'selected' : ''; ?>>W-huis</option>
+                        <option value="T" <?php echo $houseType === 'T' ? 'selected' : ''; ?>>Blokhut</option>
+                        <option value="W" <?php echo $houseType === 'W' ? 'selected' : ''; ?>>Stenen woning</option>
                     </select>
                 </div>
 
@@ -146,8 +142,8 @@ if ($isSearching) {
                 <div class="house--list">
                     <?php foreach ($houseGroups as $group): ?>
                         <article class="house--card" data-total="<?php echo $group['price']['total']; ?>">
-                            <span class="house--type house--type-<?php echo htmlspecialchars($group['type']); ?>"><?php echo htmlspecialchars($group['type']); ?>-huis</span>
-                            <h3><?php echo htmlspecialchars($group['type']); ?>-huis voor <?php echo htmlspecialchars($group['capacity']); ?> personen</h3>
+                            <span class="house--type house--type-<?php echo htmlspecialchars($group['type']); ?>"><?php echo htmlspecialchars(houseTypeName($group['type'])); ?></span>
+                            <h3><?php echo htmlspecialchars(houseTypeName($group['type'])); ?> voor <?php echo htmlspecialchars($group['capacity']); ?> personen</h3>
                             <p><?php echo htmlspecialchars($group['double_beds']); ?> tweepersoonsbed(den), <?php echo htmlspecialchars($group['single_beds']); ?> eenpersoonsbed(den)</p>
                             <p><?php echo $group['pets_allowed'] ? 'Huisdieren toegestaan' : 'Geen huisdieren'; ?></p>
                             <p class="house--available"><?php echo count($group['houses']); ?> beschikbaar</p>

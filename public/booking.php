@@ -304,7 +304,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <dl class="booking--details">
                     <dt>Huisje</dt>
-                    <dd><?php echo htmlspecialchars($reservation['type']); ?>-huis <?php echo htmlspecialchars($reservation['house_number']); ?></dd>
+                    <dd><?php echo htmlspecialchars(houseTypeName($reservation['type'])); ?> <?php echo htmlspecialchars($reservation['house_number']); ?></dd>
                     <dt>Periode</dt>
                     <dd>
                         <?php echo formatDate(new DateTime($reservation['start_date'])); ?> t/m
@@ -341,12 +341,12 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="booking--columns">
                 <!-- information about the house -->
                 <section class="search--panel">
-                    <span class="house--type house--type-<?php echo htmlspecialchars($house['type']); ?>"><?php echo htmlspecialchars($house['type']); ?>-huis</span>
+                    <span class="house--type house--type-<?php echo htmlspecialchars($house['type']); ?>"><?php echo htmlspecialchars(houseTypeName($house['type'])); ?></span>
                     <h1 class="booking--title">
                         <?php if ($hasPreference): ?>
-                            <?php echo htmlspecialchars($house['type']); ?>-huis <?php echo htmlspecialchars($house['house_number']); ?>
+                            <?php echo htmlspecialchars(houseTypeName($house['type'])); ?> <?php echo htmlspecialchars($house['house_number']); ?>
                         <?php else: ?>
-                            <?php echo htmlspecialchars($house['type']); ?>-huis voor <?php echo htmlspecialchars($house['capacity']); ?> personen
+                            <?php echo htmlspecialchars(houseTypeName($house['type'])); ?> voor <?php echo htmlspecialchars($house['capacity']); ?> personen
                         <?php endif; ?>
                     </h1>
 
@@ -357,7 +357,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     <h2>Extra informatie</h2>
                     <dl class="booking--details">
                         <dt>Soort huis</dt>
-                        <dd><?php echo htmlspecialchars($house['type']); ?>-huis</dd>
+                        <dd><?php echo htmlspecialchars(houseTypeName($house['type'])); ?></dd>
 
                         <dt>Huisje</dt>
                         <dd>
@@ -416,7 +416,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                             <td><?php echo formatMoney($price['rent']); ?></td>
                         </tr>
                         <tr>
-                            <td>Schoonmaakkosten <?php echo htmlspecialchars($house['type']); ?>-huis</td>
+                            <td>Schoonmaakkosten <?php echo htmlspecialchars(strtolower(houseTypeName($house['type']))); ?></td>
                             <td><?php echo formatMoney(CLEANING_PRICES[$house['type']]); ?></td>
                         </tr>
                         <?php if ($hasPet): ?>

@@ -72,6 +72,13 @@ function calculatePrice(string $houseType, array $periods, bool $hasPet, bool $h
     ];
 }
 
+// the name of a house type that the visitor sees (in the database it is T or W)
+function houseTypeName(string $type): string
+{
+    $names = ['T' => 'Blokhut', 'W' => 'Stenen huis'];
+    return $names[$type] ?? $type;
+}
+
 // format an amount as euros, e.g. € 1.234,00
 function formatMoney(float $amount): string
 {

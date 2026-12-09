@@ -45,16 +45,16 @@ a:hover {
 
 .search--account button {
     padding: 8px 16px;
-    border: 1px solid #2f6f4f;
+    border: 1px solid #1b4a66;
     border-radius: 6px;
     background: #fff;
-    color: #2f6f4f;
+    color: #1b4a66;
     cursor: pointer;
 }
 
 .search--panel {
     padding: 24px;
-    border-radius: 10px;
+    border-radius: 4px;
     background: #fff;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
@@ -62,7 +62,7 @@ a:hover {
 .search--panel h1,
 .search--panel h2 {
     margin-bottom: 16px;
-    color: #1f3d2f;
+    color: #1b4a66;
 }
 
 .search--form {
@@ -97,8 +97,8 @@ a:hover {
 .search--field input:focus,
 .search--field select:focus {
     outline: none;
-    border-color: #2f6f4f;
-    box-shadow: 0 0 0 3px rgba(47, 111, 79, 0.2);
+    border-color: #1b4a66;
+    box-shadow: 0 0 0 3px rgba(27, 74, 102, 0.2);
 }
 
 .search--button {
@@ -106,7 +106,7 @@ a:hover {
     padding: 0 28px;
     border: none;
     border-radius: 6px;
-    background: #2f6f4f;
+    background: #1b4a66;
     color: #fff;
     font-size: 1em;
     font-weight: bold;
@@ -114,7 +114,7 @@ a:hover {
 }
 
 .search--button:hover {
-    background: #24573d;
+    background: #133a51;
 }
 
 .search--checkbox {
@@ -130,7 +130,7 @@ a:hover {
 .search--checkbox input {
     width: 18px;
     height: 18px;
-    accent-color: #2f6f4f;
+    accent-color: #1b4a66;
 }
 
 .search--hint {
@@ -152,8 +152,8 @@ a:hover {
     margin-left: 8px;
     padding: 2px 10px;
     border-radius: 12px;
-    background: #e3f0e8;
-    color: #2f6f4f;
+    background: #e4eef4;
+    color: #1b4a66;
     font-size: 0.6em;
     vertical-align: middle;
 }
@@ -188,7 +188,7 @@ a:hover {
 }
 
 .house--type-T {
-    background: #3a7ca5;
+    background: #5a7d3a;
 }
 
 .house--type-W {
@@ -198,26 +198,26 @@ a:hover {
 /* ---------- date picker (flatpickr) ---------- */
 /* the highlighted days that can be chosen */
 .flatpickr-day.is-available {
-    background: #e3f0e8;
-    border-color: #e3f0e8;
-    color: #1f3d2f;
+    background: #e4eef4;
+    border-color: #e4eef4;
+    color: #1b4a66;
     font-weight: bold;
 }
 
 .flatpickr-day.is-available:hover {
-    background: #c6e2d0;
-    border-color: #c6e2d0;
+    background: #c9dce8;
+    border-color: #c9dce8;
 }
 
 .flatpickr-day.is-in-stay {
-    background: #f1f7f3;
-    border-color: #f1f7f3;
+    background: #f2f7fa;
+    border-color: #f2f7fa;
 }
 
 .flatpickr-day.selected,
 .flatpickr-day.selected:hover {
-    background: #2f6f4f;
-    border-color: #2f6f4f;
+    background: #1b4a66;
+    border-color: #1b4a66;
     color: #fff;
 }
 
@@ -225,9 +225,9 @@ a:hover {
     display: inline-block;
     width: 12px;
     height: 12px;
-    border: 1px solid #2f6f4f;
+    border: 1px solid #1b4a66;
     border-radius: 3px;
-    background: #e3f0e8;
+    background: #e4eef4;
     vertical-align: middle;
 }
 
@@ -242,7 +242,7 @@ a:hover {
 
 .house--available {
     font-size: 0.9em;
-    color: #2f6f4f;
+    color: #1b4a66;
     font-weight: bold;
 }
 
@@ -286,7 +286,7 @@ a:hover {
 }
 
 .house--discount td {
-    color: #2f6f4f;
+    color: #1b4a66;
 }
 
 .house--total td {
@@ -307,7 +307,7 @@ a:hover {
     height: 42px;
     border: none;
     border-radius: 6px;
-    background: #2f6f4f;
+    background: #1b4a66;
     color: #fff;
     font-size: 1em;
     font-weight: bold;
@@ -315,12 +315,12 @@ a:hover {
 }
 
 .house--book:hover {
-    background: #24573d;
+    background: #133a51;
 }
 
 /* ---------- booking page (booking.php) ---------- */
 .booking--back a {
-    color: #2f6f4f;
+    color: #1b4a66;
     font-weight: bold;
 }
 
@@ -407,5 +407,112 @@ a:hover {
 
     .booking--columns {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- header (partials/header.php) ---------- */
+#all--header {
+    width: 100%;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* same width and side padding as the search page, so everything lines up */
+.header--inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr; /* left links | park name in the middle | right links */
+    align-items: center;
+    gap: 16px;
+}
+
+.header--inner .header--links:last-child {
+    justify-self: end;
+}
+
+.header--title {
+    color: #1b4a66;
+    font-size: 1.4em;
+    font-weight: bold;
+    text-align: center;
+}
+
+.header--title:hover {
+    text-decoration: none;
+    color: #1b4a66;
+}
+
+.header--links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header--links a {
+    color: #1b4a66;
+    font-weight: bold;
+}
+
+.header--links a:hover {
+    color: #1b4a66;
+    text-decoration: none;
+}
+
+.header--user {
+    color: #666;
+}
+
+.header--button {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid #1b4a66;
+    border-radius: 6px;
+}
+
+.header--links .header--button:hover {
+    background: #1b4a66;
+    color: #fff;
+}
+
+/* ---------- footer (partials/footer.html) ---------- */
+#all--footer {
+    width: 100%;
+    margin-top: 40px;
+    background: #1b4a66;
+    color: #e4eef4;
+}
+
+/* same width and side padding as the header and the search page */
+.footer--inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.9em;
+}
+
+.footer--name {
+    font-weight: bold;
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    .header--inner {
+        grid-template-columns: 1fr auto;
+    }
+
+    .header--title {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .footer--inner {
+        flex-direction: column;
+        text-align: center;
     }
 }
