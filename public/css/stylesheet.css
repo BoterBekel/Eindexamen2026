@@ -526,3 +526,127 @@ a:hover {
         text-align: center;
     }
 }
+
+/* ---------- login and register (login.php, register.php) ---------- */
+/* same width and side padding as the rest of the site, everything in the middle */
+#login--body--main {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+#login--body--main h1 {
+    margin-bottom: 20px;
+    color: #1b4a66;
+}
+
+/* the form as a white block, like the search block */
+#login--form {
+    width: 100%;
+    max-width: 440px;
+    padding: 28px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    text-align: left;
+}
+
+#login--form form {
+    display: flex;
+    flex-direction: column;
+}
+
+#login--form label {
+    margin: 14px 0 6px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #444;
+}
+
+#login--form label:first-child {
+    margin-top: 0;
+}
+
+#login--form input {
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-size: 1em;
+}
+
+#login--form input:focus {
+    outline: none;
+    border-color: #1b4a66;
+    box-shadow: 0 0 0 3px rgba(27, 74, 102, 0.2);
+}
+
+.form--submit--button {
+    margin-top: 24px;
+    height: 44px;
+    border: none;
+    border-radius: 6px;
+    background: #1b4a66;
+    color: #fff;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.form--submit--button:hover {
+    background: #133a51;
+}
+
+/* "no account yet?" with the button below the form */
+#login--body--main > p {
+    margin: 24px 0 10px;
+    color: #555;
+}
+
+#login--body--main > a button {
+    padding: 10px 20px;
+    border: 1px solid #1b4a66;
+    border-radius: 6px;
+    background: #fff;
+    color: #1b4a66;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#login--body--main > a button:hover {
+    background: #1b4a66;
+    color: #fff;
+}
+
+#login--body--main > a:hover {
+    text-decoration: none;
+}
+
+/* messages above the form */
+#login--body--main .notice,
+#login--body--main .errors {
+    width: 100%;
+    max-width: 440px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    text-align: left;
+}
+
+#login--body--main .notice {
+    border-left: 4px solid #1b4a66;
+    background: #e4eef4;
+    color: #1b4a66;
+}
+
+#login--body--main .errors {
+    border-left: 4px solid #c0392b;
+    background: #fdecea;
+    color: #8e2a20;
+}
