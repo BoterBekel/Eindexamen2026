@@ -9,10 +9,13 @@ require_once __DIR__ . '/PHPMailer/PHPMailer.php';
 require_once __DIR__ . '/PHPMailer/SMTP.php';
 require_once __DIR__ . '/config.php';
 
-// Send a confirmation to the customer right after booking.
-// $booking needs: email, name, house, period, total, reservation_number
+// ---------------------------------------------------------------------------
+// Sending
+// ---------------------------------------------------------------------------
+
+// Send an email via the Gmail account of the park.
 // Returns true when the email is sent, false when it failed.
-function sendBookingConfirmation(array $booking): bool
+function sendMail(string $email, string $name, string $subject, string $html, string $text): bool
 {
     $mail = new PHPMailer(true); // true = throw an exception when something goes wrong
 
@@ -30,68 +33,107 @@ function sendBookingConfirmation(array $booking): bool
 
         // sender and receiver
         $mail->setFrom(MAIL_FROM, MAIL_NAME);
-        $mail->addAddress($booking['email'], $booking['name']);
+        $mail->addAddress($email, $name);
 
         // content
         $mail->isHTML(true);
-        $mail->Subject = 'Bevestiging van je reservering ' . $booking['reservation_number'];
-        $mail->Body    = createConfirmationHtml($booking);
-        $mail->AltBody = createConfirmationText($booking); // for mail programs that don't show HTML
+        $mail->Subject = $subject;
+        $mail->Body    = $html;
+        $mail->AltBody = $text; // for mail programs that don't show HTML
 
         $mail->send();
         return true;
     } catch (Exception $exception) {
-        // the booking is saved anyway, only write the error to the PHP error log
+        // the reservation is saved anyway, only write the error to the PHP error log
         error_log('Bevestigingsmail niet verstuurd: ' . $mail->ErrorInfo);
         return false;
     }
 }
 
-// the email as HTML (styles are inline, because many mail programs ignore <style>)
-function createConfirmationHtml(array $booking): string
+// Send a confirmation to the customer right after booking.
+// $booking needs: email, name, house, period, total, reservation_number
+function sendBookingConfirmation(array $booking): bool
 {
-    $name   = htmlspecialchars($booking['name']);
-    $house  = htmlspecialchars($booking['house']);
-    $period = htmlspecialchars($booking['period']);
-    $total  = htmlspecialchars($booking['total']);
-    $number = htmlspecialchars($booking['reservation_number']);
+    return sendMail(
+        $booking['email'],
+        $booking['name'],
+        'Bevestiging van je reservering ' . $booking['reservation_number'],
+        createConfirmationHtml($booking),
+        createConfirmationText($booking)
+    );
+}
 
+// Send a confirmation to a house owner who reserved the own house.
+// $stay needs: email, name, house, period, cleaning, reservation_number
+function sendOwnerStayConfirmation(array $stay): bool
+{
+    return sendMail(
+        $stay['email'],
+        $stay['name'],
+        'Bevestiging van je eigen verblijf ' . $stay['reservation_number'],
+        createOwnerStayHtml($stay),
+        createOwnerStayText($stay)
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Layout (styles are inline, because many mail programs ignore <style>)
+// ---------------------------------------------------------------------------
+
+// the frame of every email: blue header, content, footer
+function mailLayout(string $content): string
+{
     return '
     <div style="max-width: 560px; margin: 0 auto; font-family: Helvetica, Arial, sans-serif; color: #222;">
         <div style="padding: 20px 24px; background: #1b4a66; color: #fff; font-size: 20px; font-weight: bold;">
             Vakantiepark Waterland
         </div>
-        <div style="padding: 24px; border: 1px solid #e4eef4; border-top: none;">
-            <p style="margin: 0 0 16px;">Beste ' . $name . ',</p>
-            <p style="margin: 0 0 20px;">Bedankt voor je reservering! We hebben hem goed ontvangen. Hieronder vind je een overzicht.</p>
-
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-                <tr>
-                    <td style="padding: 8px 0; color: #555;">Reserveringsnummer</td>
-                    <td style="padding: 8px 0; text-align: right; font-weight: bold;">' . $number . '</td>
-                </tr>
-                <tr>
-                    <td style="padding: 8px 0; color: #555; border-top: 1px solid #e4eef4;">Huisje</td>
-                    <td style="padding: 8px 0; text-align: right; border-top: 1px solid #e4eef4;">' . $house . '</td>
-                </tr>
-                <tr>
-                    <td style="padding: 8px 0; color: #555; border-top: 1px solid #e4eef4;">Periode</td>
-                    <td style="padding: 8px 0; text-align: right; border-top: 1px solid #e4eef4;">' . $period . '</td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px 0 0; font-size: 18px; font-weight: bold; border-top: 2px solid #1b4a66;">Totaalbedrag</td>
-                    <td style="padding: 12px 0 0; font-size: 18px; font-weight: bold; text-align: right; border-top: 2px solid #1b4a66; color: #1b4a66;">' . $total . '</td>
-                </tr>
-            </table>
-
-            <p style="margin: 0 0 16px;">Je kunt aankomen vanaf 14:00 uur, op de dag van vertrek verwachten we je om 10:00 uur uit te checken.</p>
-            <p style="margin: 0;">We wensen je alvast een fijne vakantie!<br>Vakantiepark Waterland</p>
-        </div>
+        <div style="padding: 24px; border: 1px solid #e4eef4; border-top: none;">' . $content . '</div>
         <p style="margin: 12px 0 0; font-size: 12px; color: #888; text-align: center;">Wijmenga-Kramer 2026&copy;</p>
     </div>';
 }
 
-// the same email as plain text
+// one row of the overview table
+function mailRow(string $label, string $value, bool $bold = false): string
+{
+    return '
+                <tr>
+                    <td style="padding: 8px 0; color: #555; border-top: 1px solid #e4eef4;">' . $label . '</td>
+                    <td style="padding: 8px 0; text-align: right; border-top: 1px solid #e4eef4;' . ($bold ? ' font-weight: bold;' : '') . '">' . htmlspecialchars($value) . '</td>
+                </tr>';
+}
+
+// the last row of the overview table: the amount to pay
+function mailTotalRow(string $label, string $value): string
+{
+    return '
+                <tr>
+                    <td style="padding: 12px 0 0; font-size: 18px; font-weight: bold; border-top: 2px solid #1b4a66;">' . $label . '</td>
+                    <td style="padding: 12px 0 0; font-size: 18px; font-weight: bold; text-align: right; border-top: 2px solid #1b4a66; color: #1b4a66;">' . htmlspecialchars($value) . '</td>
+                </tr>';
+}
+
+// ---------------------------------------------------------------------------
+// Email for a guest
+// ---------------------------------------------------------------------------
+
+function createConfirmationHtml(array $booking): string
+{
+    return mailLayout('
+            <p style="margin: 0 0 16px;">Beste ' . htmlspecialchars($booking['name']) . ',</p>
+            <p style="margin: 0 0 20px;">Bedankt voor je reservering! We hebben hem goed ontvangen. Hieronder vind je een overzicht.</p>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">'
+                . mailRow('Reserveringsnummer', $booking['reservation_number'], true)
+                . mailRow('Huisje', $booking['house'])
+                . mailRow('Periode', $booking['period'])
+                . mailTotalRow('Totaalbedrag', $booking['total']) . '
+            </table>
+
+            <p style="margin: 0 0 16px;">Je kunt aankomen vanaf 14:00 uur, op de dag van vertrek verwachten we je om 10:00 uur uit te checken.</p>
+            <p style="margin: 0;">We wensen je alvast een fijne vakantie!<br>Vakantiepark Waterland</p>');
+}
+
 function createConfirmationText(array $booking): string
 {
     return "Beste {$booking['name']},\n\n"
@@ -102,5 +144,39 @@ function createConfirmationText(array $booking): string
         . "Totaalbedrag: {$booking['total']}\n\n"
         . "Je kunt aankomen vanaf 14:00 uur, op de dag van vertrek verwachten we je om 10:00 uur uit te checken.\n\n"
         . "We wensen je alvast een fijne vakantie!\n"
+        . "Vakantiepark Waterland";
+}
+
+// ---------------------------------------------------------------------------
+// Email for a house owner (own stay: no rent, only cleaning costs)
+// ---------------------------------------------------------------------------
+
+function createOwnerStayHtml(array $stay): string
+{
+    return mailLayout('
+            <p style="margin: 0 0 16px;">Beste ' . htmlspecialchars($stay['name']) . ',</p>
+            <p style="margin: 0 0 20px;">Je eigen verblijf in je huisje is vastgelegd. In deze periode wordt je huisje niet aan gasten verhuurd. Hieronder vind je een overzicht.</p>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">'
+                . mailRow('Reserveringsnummer', $stay['reservation_number'], true)
+                . mailRow('Huisje', $stay['house'])
+                . mailRow('Periode', $stay['period'])
+                . mailRow('Huur', 'geen (eigen huisje)')
+                . mailTotalRow('Schoonmaakkosten', $stay['cleaning']) . '
+            </table>
+
+            <p style="margin: 0;">We wensen je een fijn verblijf!<br>Vakantiepark Waterland</p>');
+}
+
+function createOwnerStayText(array $stay): string
+{
+    return "Beste {$stay['name']},\n\n"
+        . "Je eigen verblijf in je huisje is vastgelegd. In deze periode wordt je huisje niet aan gasten verhuurd. Hieronder vind je een overzicht.\n\n"
+        . "Reserveringsnummer: {$stay['reservation_number']}\n"
+        . "Huisje: {$stay['house']}\n"
+        . "Periode: {$stay['period']}\n"
+        . "Huur: geen (eigen huisje)\n"
+        . "Schoonmaakkosten: {$stay['cleaning']}\n\n"
+        . "We wensen je een fijn verblijf!\n"
         . "Vakantiepark Waterland";
 }

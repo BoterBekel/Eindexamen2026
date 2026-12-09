@@ -73,10 +73,14 @@ if ($isSearching) {
 <body class="body">
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/header.php"; ?>
     <main class="search--main">
-        <!-- the login button is in the header, only admins get an extra button here -->
+        <!-- the login button is in the header, only admins and house owners get an extra button here -->
         <?php if (isLoggedIn() && currentUser()['role'] === 'admin'): ?>
             <div class="search--account">
                 <a href="/Eindexamen2026/public/beheerder"><button>Admin</button></a>
+            </div>
+        <?php elseif (isLoggedIn() && currentUser()['role'] === 'owner'): ?>
+            <div class="search--account">
+                <a href="/Eindexamen2026/public/eigenaar"><button>Mijn huisje</button></a>
             </div>
         <?php endif; ?>
 

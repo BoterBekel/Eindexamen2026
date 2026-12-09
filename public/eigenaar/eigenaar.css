@@ -1,0 +1,37 @@
+/* Owner page: uses the styling of the admin page (beheerder.css), these are only the extras */
+
+/* the description field takes the whole width of the form */
+.owner--full {
+    grid-column: 1 / -1;
+}
+
+.reservation-form textarea {
+    padding: 8px;
+    font-size: 1em;
+    resize: vertical;
+}
+
+/* label for the own stays of the owner */
+.status--own {
+    background: rgba(27, 74, 102, 0.25); /* main color */
+}
+
+.owner--nights {
+    margin-bottom: 16px;
+    color: #444;
+}
+
+.owner--nights strong {
+    color: #1b4a66;
+}
+
+/* the chosen house when an owner has more than one house */
+.owner--houses {
+    margin-bottom: 16px;
+}
+
+.owner--houses a.active {
+    background: #133a51;
+    outline: 2px solid #1b4a66;
+    outline-offset: 2px;
+}
