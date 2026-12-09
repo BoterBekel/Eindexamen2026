@@ -179,6 +179,78 @@ $availability = $pdo->query(
      ORDER BY r.start_date'
 )->fetchAll();
 
+
+// sorts the availability by house number or by availability status
+// by giving the houses a score between 0 and 2, where 0 is available, 1 is occupied, and 2 is not rentable
+// might be really bad code idfk it just works leave me alone
+$availabilitySort = $_GET['availability_sort'] ?? 'house';
+if (!in_array($availabilitySort, ['house', 'availability'], true)) {
+    $availabilitySort = 'house';
+}
+
+$availabilityRows = [];
+$now = time();
+foreach ($houses as $house) {
+    $occupied = null;
+    $nextPeriod = null;
+    foreach ($availability as $period) {
+        // skip periods that don't belong to the current house
+        // then check if the current period is occupied or if it's the next upcoming period
+        if ((int) $period['house_id'] !== (int) $house['id']) {
+            continue;
+        }
+        $start = strtotime($period['start_date']);
+        $end = strtotime($period['end_date']);
+        if ($start <= $now && $end >= $now) {
+            $occupied = $period;
+        }
+        if ($start > $now && $nextPeriod === null) {
+            $nextPeriod = $period;
+        }
+    }
+
+    if (!$house['is_rentable']) {
+        $status = 'Niet verhuurbaar';
+        $statusClass = 'status--not-rentable';
+        $availabilityRank = 2;
+    } elseif ($occupied) {
+        $status = 'Niet beschikbaar';
+        $statusClass = 'status--occupied';
+        $availabilityRank = 1;
+    } else {
+        $status = 'Beschikbaar';
+        $statusClass = 'status--available';
+        $availabilityRank = 0;
+    }
+
+    $availabilityRows[] = [
+        'house' => $house,
+        'next_period' => $nextPeriod,
+        'status' => $status,
+        'status_class' => $statusClass,
+        'availability_rank' => $availabilityRank,
+    ];
+}
+
+if ($availabilitySort === 'availability') {
+    usort($availabilityRows, static function ($a, $b): int {
+        $availabilityComparison = $a['availability_rank'] <=> $b['availability_rank'];
+        if ($availabilityComparison !== 0) {
+            return $availabilityComparison;
+        }
+
+        $typeComparison = strnatcasecmp((string) $a['house']['type'], (string) $b['house']['type']);
+        if ($typeComparison !== 0) {
+            return $typeComparison;
+        }
+
+        return strnatcasecmp(
+            (string) $a['house']['house_number'],
+            (string) $b['house']['house_number']
+        );
+    });
+}
+
 // fetch all movements (arrivals and departures) in the next 90 days, 
 // along with the house and guest information
 $movements = $pdo->query(
@@ -369,9 +441,16 @@ $reservations = $stmt->fetchAll();
                         <input type="month" name="month" placeholder="YYYY-MM" value="<?= h($month) ?>">
                     </label>
 
+                    <label for="reservation-search">Zoek gast
+                        <input
+                            name="reservation_search"
+                            type="search"
+                            id="reservation-search"
+                            placeholder="Zoek op naam"></label>
+                    </label>
                     <label>
                         Gast
-                        <select name="tenant_id">
+                        <select name="tenant_id" id="reservation-select">
                             <option value="">Alle gasten</option>
                             <?php foreach ($customers as $customer): ?>
                                 <option
@@ -438,33 +517,26 @@ $reservations = $stmt->fetchAll();
             </div>
         </section>
 
-        <!-- Negeer dit alsjeblieft, ik was dom bezig maar ben bang om het weg te halen mocht ik het later TOCH nodig hebben -->
-        <!-- <section id="kosten">
-            <h2>Kosten</h2>
-            <p class="total">Totale schoonmaakkost per huisbijdrage: <strong><?= money($totalCosts) ?></strong></p>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Huis</th>
-                            <th>Schoonmaakkost</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($revenuePerHouse as $row): ?>
-                            <tr>
-                                <td><?= h($row['type'] . '-' . $row['house_number']) ?></td>
-                                <td><?= money($row['cleaning_cost']) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </section> -->
-
         <section id="beschikbaarheid" class="beheerder-card">
             <h2>Beschikbaarheid</h2>
             <h3>Huidige status per huis</h3>
+            <form method="get" action="#beschikbaarheid">
+                <?php if ($month !== ''): ?>
+                    <input type="hidden" name="month" value="<?= h($month) ?>">
+                <?php endif; ?>
+                <?php if ($tenantId): ?>
+                    <input type="hidden" name="tenant_id" value="<?= h((string) $tenantId) ?>">
+                <?php endif; ?>
+                <?php if ($editId): ?>
+                    <input type="hidden" name="bewerk" value="<?= h((string) $editId) ?>">
+                <?php endif; ?>
+                <label for="availability-sort">Sorteren op</label>
+                <select id="availability-sort" name="availability_sort">
+                    <option value="house" <?= $availabilitySort === 'house' ? 'selected' : '' ?>>Huisnummer</option>
+                    <option value="availability" <?= $availabilitySort === 'availability' ? 'selected' : '' ?>>Beschikbaarheid</option>
+                </select>
+                <button type="submit">Sorteren</button>
+            </form>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -475,40 +547,13 @@ $reservations = $stmt->fetchAll();
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($houses as $house): ?>
-                            <?php
-                            $occupied = null;
-                            $nextPeriod = null;
-                            foreach ($availability as $period) {
-                                if ((int) $period['house_id'] !== (int) $house['id']) {
-                                    continue;
-                                }
-                                $start = strtotime($period['start_date']);
-                                $end = strtotime($period['end_date']);
-                                if ($start <= time() && $end >= time()) {
-                                    $occupied = $period;
-                                }
-                                if ($start > time() && $nextPeriod === null) {
-                                    $nextPeriod = $period;
-                                }
-                            }
-                            if (!$house['is_rentable']) {
-                                $status = 'Niet verhuurbaar';
-                                $statusClass = 'status--not-rentable';
-                            } elseif ($occupied) {
-                                $status = 'Niet beschikbaar';
-                                $statusClass = 'status--occupied';
-                            } else {
-                                $status = 'Beschikbaar';
-                                $statusClass = 'status--available';
-                            }
-                            ?>
+                        <?php foreach ($availabilityRows as $row): ?>
                             <tr>
-                                <td><?= h($house['type'] . '-' . $house['house_number']) ?></td>
-                                <td><span class="status <?= $statusClass ?>"><?= h($status) ?></span></td>
+                                <td><?= h($row['house']['type'] . '-' . $row['house']['house_number']) ?></td>
+                                <td><span class="status <?= $row['status_class'] ?>"><?= h($row['status']) ?></span></td>
                                 <td>
-                                    <?= $nextPeriod
-                                        ? h(date('d-m-Y H:i', strtotime($nextPeriod['start_date'])) . ' t/m ' . date('d-m-Y H:i', strtotime($nextPeriod['end_date'])))
+                                    <?= $row['next_period']
+                                        ? h(date('d-m-Y H:i', strtotime($row['next_period']['start_date'])) . ' t/m ' . date('d-m-Y H:i', strtotime($row['next_period']['end_date'])))
                                         : '-' ?>
                                 </td>
                             </tr>
@@ -577,18 +622,35 @@ $reservations = $stmt->fetchAll();
 </body>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const search = document.getElementById('tenant-search');
-        const select = document.getElementById('tenant-select');
+        const reservationCreateSearch = document.getElementById('tenant-search');
+        const reservationCreateSelect = document.getElementById('tenant-select');
 
-        search.addEventListener('input', () => {
-            const query = search.value.trim().toLowerCase();
-            const selected = select.selectedOptions[0];
+        reservationCreateSearch.addEventListener('input', () => {
+            const query = reservationCreateSearch.value.trim().toLowerCase();
+            const selected = reservationCreateSelect.selectedOptions[0];
 
             if (selected && selected.value && !selected.textContent.toLowerCase().includes(query)) {
-                select.value = '';
+                reservationCreateSelect.value = '';
             }
 
-            for (const option of select.options) {
+            for (const option of reservationCreateSelect.options) {
+                option.hidden = option.value !== '' &&
+                    !option.textContent.toLowerCase().includes(query);
+            }
+        });
+
+        const reservationListSearch = document.getElementById('reservation-search');
+        const reservationListSelect = document.getElementById('reservation-select');
+
+        reservationListSearch.addEventListener('input', () => {
+            const query = reservationListSearch.value.trim().toLowerCase();
+            const selected = reservationListSelect.selectedOptions[0];
+
+            if (selected && selected.value && !selected.textContent.toLowerCase().includes(query)) {
+                reservationListSelect.value = '';
+            }
+
+            for (const option of reservationListSelect.options) {
                 option.hidden = option.value !== '' &&
                     !option.textContent.toLowerCase().includes(query);
             }

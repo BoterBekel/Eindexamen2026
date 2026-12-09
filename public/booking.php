@@ -304,7 +304,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $statement = $pdo->prepare(
                 "INSERT INTO reservations
                     (tenant_id, house_id, start_date, end_date, price, reservation_number, preference_booking, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')"
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')"
             );
             $statement->execute([
                 $tenantId,
@@ -605,8 +605,8 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (bookingForm) {
                     bookingForm.addEventListener('submit', (event) => {
                         if (
-                            bookingForm.dataset.recentBooking === 'true'
-                            && !window.confirm('Je hebt in het afgelopen uur al een huisje gereserveerd. Weet je zeker dat je nog een huisje wilt reserveren?')
+                            bookingForm.dataset.recentBooking === 'true' &&
+                            !window.confirm('Je hebt in het afgelopen uur al een huisje gereserveerd. Weet je zeker dat je nog een huisje wilt reserveren?')
                         ) {
                             event.preventDefault();
                         }
