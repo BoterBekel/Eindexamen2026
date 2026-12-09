@@ -571,7 +571,6 @@ $reservations = $stmt->fetchAll();
                     <thead>
                         <tr>
                             <th>Huis</th>
-                            <th>Status</th>
                             <th>Bezet van</th>
                             <th>Bezet tot</th>
                             <th>Gast</th>
@@ -581,7 +580,6 @@ $reservations = $stmt->fetchAll();
                         <?php foreach ($availability as $period): ?>
                             <tr>
                                 <td><?= h($period['type'] . '-' . $period['house_number']) ?></td>
-                                <td><?= $period['is_rentable'] ? 'Niet beschikbaar' : 'Niet verhuurbaar' ?></td>
                                 <td><?= h(date('d-m-Y H:i', strtotime($period['start_date']))) ?></td>
                                 <td><?= h(date('d-m-Y H:i', strtotime($period['end_date']))) ?></td>
                                 <td><?= h($period['guest_name']) ?></td>

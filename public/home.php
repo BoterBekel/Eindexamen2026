@@ -116,9 +116,8 @@ if ($isSearching) {
                 </label>
             </form>
             <p class="search--hint">
-                <span class="calendar--legend"></span> = mogelijke aankomst- of vertrekdag.
                 Boeken kan voor een week (vrijdag t/m vrijdag), een midweek (maandag t/m vrijdag) of een weekend (vrijdag t/m zondag).
-                Je kunt ook meerdere periodes achter elkaar boeken, tot maximaal een maand.
+                <br>Je kunt ook meerdere periodes achter elkaar boeken, tot maximaal een maand.
             </p>
 
             <?php if (!empty($errors)): ?>
@@ -275,10 +274,10 @@ if ($isSearching) {
         // settings that both date pickers share
         const pickerSettings = {
             locale: 'nl',
-            dateFormat: 'Y-m-d',  // the value that is sent to PHP
-            altInput: true,       // show a readable date to the user
+            dateFormat: 'Y-m-d', // the value that is sent to PHP
+            altInput: true, // show a readable date to the user
             altFormat: 'D j F Y', // e.g. vr 11 december 2026
-            disableMobile: true,  // always use flatpickr, also on phones
+            disableMobile: true, // always use flatpickr, also on phones
         };
 
         // --- arrival: only mondays and fridays can be chosen ---
@@ -343,7 +342,10 @@ if ($isSearching) {
 
                 card.querySelector('.house--preference').hidden = !hasPreference;
                 card.querySelector('.house--total-amount').textContent =
-                    '€ ' + total.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    '€ ' + total.toLocaleString('nl-NL', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
             });
         });
     </script>

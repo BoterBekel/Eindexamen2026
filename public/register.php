@@ -143,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button class=" form--submit--button" type="submit">Registreer</button>
             </form>
         </div>
-        <p>Heb je al een account? Log dan in.</p>
+        <p>Heb je al een account?</p>
         <a href="login.php"><button>Log in</button></a>
     </main>
 
