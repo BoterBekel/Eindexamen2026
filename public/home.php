@@ -73,16 +73,12 @@ if ($isSearching) {
 <body class="body">
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/header.php"; ?>
     <main class="search--main">
-        <div class="search--account">
-            <?php if (!isLoggedIn()): ?>
-                <a href="login.php"><button>Login</button></a>
-            <?php endif; ?>
-            <?php
-            if (isLoggedIn() && currentUser()['role'] === 'admin') {
-                echo '<a href="/Eindexamen2026/public/beheerder"><button>Admin</button></a>';
-            }
-            ?>
-        </div>
+        <!-- the login button is in the header, only admins get an extra button here -->
+        <?php if (isLoggedIn() && currentUser()['role'] === 'admin'): ?>
+            <div class="search--account">
+                <a href="/Eindexamen2026/public/beheerder"><button>Admin</button></a>
+            </div>
+        <?php endif; ?>
 
         <!-- search form -->
         <section id="search" class="search--panel">
@@ -102,8 +98,8 @@ if ($isSearching) {
                     <label for="house_type">Soort huisje</label>
                     <select id="house_type" name="house_type">
                         <option value="all" <?php echo $houseType === 'all' ? 'selected' : ''; ?>>Geen voorkeur</option>
-                        <option value="T" <?php echo $houseType === 'T' ? 'selected' : ''; ?>>T-huis</option>
-                        <option value="W" <?php echo $houseType === 'W' ? 'selected' : ''; ?>>W-huis</option>
+                        <option value="T" <?php echo $houseType === 'T' ? 'selected' : ''; ?>>Blokhut</option>
+                        <option value="W" <?php echo $houseType === 'W' ? 'selected' : ''; ?>>Stenen huis</option>
                     </select>
                 </div>
 

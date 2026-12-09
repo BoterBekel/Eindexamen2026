@@ -1,5 +1,5 @@
 .beheerder {
-    max-width: 1200px;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 24px;
 }
@@ -23,7 +23,20 @@
     gap: 8px;
 }
 
-.tabs a,
+.tabs a {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: #1b4a66;
+    color: #fff;
+    font-weight: bold;
+}
+
+.tabs a:hover {
+    background: #133a51;
+    text-decoration: none;
+}
+
 .button {
     display: inline-block;
     padding: 8px 12px;
@@ -84,7 +97,12 @@
 }
 
 .beheerder th {
-    background: #eee;
+    background: #e4eef4;
+    color: #1b4a66;
+}
+
+.beheerder tbody tr:hover td {
+    background: #f2f7fa;
 }
 
 .notice,
@@ -103,8 +121,15 @@
 }
 
 .total {
-    font-size: 1.1em;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
+    color: #555;
+}
+
+.total strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 2.4em;
+    color: #1b4a66;
 }
 
 .hint {
@@ -116,6 +141,47 @@
     max-height: 90vh;
     overflow-y: auto; /* Enables vertical scrolling */
     padding: 5px 0;
+}
+
+/* availability: the status per house is at most one page high, scroll inside it when it is longer */
+#beschikbaarheid .table-wrap:first-of-type {
+    max-height: 100vh;
+    overflow-y: auto;
+}
+
+/* the table head stays at the top while scrolling */
+#beschikbaarheid .table-wrap:first-of-type th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* the occupied periods: a separate block below the status per house */
+#beschikbaarheid > p {
+    margin: 24px 0 12px;
+    font-weight: bold;
+}
+
+/* status labels in the availability tables */
+.status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #222;
+}
+
+.status--available {
+    background: rgba(76, 175, 80, 0.5); /* green */
+}
+
+.status--occupied {
+    background: rgba(230, 126, 34, 0.5); /* orange */
+}
+
+.status--not-rentable {
+    background: rgba(150, 150, 150, 0.5); /* grey */
 }
 
 @media (max-width: 800px) {

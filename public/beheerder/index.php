@@ -424,15 +424,18 @@ function money($amount): string
                             }
                             if (!$house['is_rentable']) {
                                 $status = 'Niet verhuurbaar';
+                                $statusClass = 'status--not-rentable';
                             } elseif ($occupied) {
                                 $status = 'Niet beschikbaar';
+                                $statusClass = 'status--occupied';
                             } else {
                                 $status = 'Beschikbaar';
+                                $statusClass = 'status--available';
                             }
                             ?>
                             <tr>
                                 <td><?= h($house['type'] . '-' . $house['house_number']) ?></td>
-                                <td><?= h($status) ?></td>
+                                <td><span class="status <?= $statusClass ?>"><?= h($status) ?></span></td>
                                 <td>
                                     <?= $nextPeriod
                                         ? h(date('d-m-Y H:i', strtotime($nextPeriod['start_date'])) . ' t/m ' . date('d-m-Y H:i', strtotime($nextPeriod['end_date'])))
