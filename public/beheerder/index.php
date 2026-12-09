@@ -212,6 +212,53 @@ function money($amount): string
 {
     return '&euro; ' . number_format((float) $amount, 2, ',', '.');
 }
+
+// Fetch the selected month and tenant ID from the GET parameters
+$month = $_GET['month'] ?? '';
+$tenantId = filter_input(INPUT_GET, 'tenant_id', FILTER_VALIDATE_INT);
+
+$where = [];
+$params = [];
+
+if ($month !== '') {
+    // Validate the month format (YYYY-MM)
+    if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
+        $errors[] = 'Kies een geldige maand.';
+    } else {
+        $monthStart = $month . '-01 00:00:00';
+        $nextMonth = (new DateTimeImmutable($monthStart))
+            ->modify('+1 month')
+            ->format('Y-m-d H:i:s');
+
+        // Reservations that overlap the selected month
+        $where[] = 'r.start_date < ? AND r.end_date > ?';
+        $params[] = $nextMonth;
+        $params[] = $monthStart;
+    }
+}
+
+if ($tenantId === false) {
+    $errors[] = 'Kies een geldige gast.';
+} elseif ($tenantId !== null) {
+    $where[] = 'r.tenant_id = ?';
+    $params[] = $tenantId;
+}
+
+$sql = 'SELECT r.*, u.name AS guest_name, u.email AS guest_email,
+               h.type, h.house_number
+        FROM reservations r
+        JOIN users u ON u.id = r.tenant_id
+        JOIN Houses h ON h.id = r.house_id';
+
+if ($where) {
+    $sql .= ' WHERE ' . implode(' AND ', $where);
+}
+
+$sql .= ' ORDER BY r.start_date DESC';
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
+$reservations = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -316,6 +363,29 @@ function money($amount): string
 
             <h3>Alle reserveringen</h3>
             <div class="table-wrap">
+                <form method="get" action="#reserveringen">
+                    <label>
+                        Maand
+                        <input type="month" name="month" placeholder="YYYY-MM" value="<?= h($month) ?>">
+                    </label>
+
+                    <label>
+                        Gast
+                        <select name="tenant_id">
+                            <option value="">Alle gasten</option>
+                            <?php foreach ($customers as $customer): ?>
+                                <option
+                                    value="<?= h($customer['id']) ?>"
+                                    <?= $tenantId === (int) $customer['id'] ? 'selected' : '' ?>>
+                                    <?= h($customer['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+
+                    <button type="submit">Filter</button>
+                    <a href="index.php#reserveringen">Wis filters</a>
+                </form>
                 <table>
                     <thead>
                         <tr>
