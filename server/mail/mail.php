@@ -57,7 +57,7 @@ function sendBookingConfirmation(array $booking): bool
     return sendMail(
         $booking['email'],
         $booking['name'],
-        'Bevestiging van je reservering ' . $booking['reservation_number'],
+        'Bevestiging van uw reservering bij vakantiepark Waterland ' . $booking['reservation_number'],
         createConfirmationHtml($booking),
         createConfirmationText($booking)
     );
@@ -70,7 +70,7 @@ function sendOwnerStayConfirmation(array $stay): bool
     return sendMail(
         $stay['email'],
         $stay['name'],
-        'Bevestiging van je eigen verblijf ' . $stay['reservation_number'],
+        'Bevestiging van uw verblijf bij vakantiepark Waterland ' . $stay['reservation_number'],
         createOwnerStayHtml($stay),
         createOwnerStayText($stay)
     );
@@ -121,7 +121,7 @@ function createConfirmationHtml(array $booking): string
 {
     return mailLayout('
             <p style="margin: 0 0 16px;">Beste ' . htmlspecialchars($booking['name']) . ',</p>
-            <p style="margin: 0 0 20px;">Bedankt voor je reservering! We hebben hem goed ontvangen. Hieronder vind je een overzicht.</p>
+            <p style="margin: 0 0 20px;">Bedankt voor uw reservering! We hebben hem goed ontvangen en kijken uit naar uw verblijf. Hieronder vindt u een kort overzicht van uw verblijf.</p>
 
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">'
                 . mailRow('Reserveringsnummer', $booking['reservation_number'], true)
@@ -130,20 +130,21 @@ function createConfirmationHtml(array $booking): string
                 . mailTotalRow('Totaalbedrag', $booking['total']) . '
             </table>
 
-            <p style="margin: 0 0 16px;">Je kunt aankomen vanaf 14:00 uur, op de dag van vertrek verwachten we je om 10:00 uur uit te checken.</p>
-            <p style="margin: 0;">We wensen je alvast een fijne vakantie!<br>Vakantiepark Waterland</p>');
+            <p style="margin: 0 0 16px;">U kunt inchecken vanaf 14:00 uur, op de dag van vertrek verwachten we u om 10:00 uur uit te checken.</p>
+            <p style="margin: 0;">We wensen u alvast een fijne vakantie!<br>Met de vriendelijke groeten van team Waterland,<br>Vakantiepark Waterland</p>');
 }
 
 function createConfirmationText(array $booking): string
 {
     return "Beste {$booking['name']},\n\n"
-        . "Bedankt voor je reservering! We hebben hem goed ontvangen. Hieronder vind je een overzicht.\n\n"
+        . "Bedankt voor uw reservering! We hebben hem goed ontvangen en kijken uit naar uw verblijf. Hieronder vindt u een kort overzicht van uw verblijf.\n\n"
         . "Reserveringsnummer: {$booking['reservation_number']}\n"
         . "Huisje: {$booking['house']}\n"
         . "Periode: {$booking['period']}\n"
         . "Totaalbedrag: {$booking['total']}\n\n"
-        . "Je kunt aankomen vanaf 14:00 uur, op de dag van vertrek verwachten we je om 10:00 uur uit te checken.\n\n"
-        . "We wensen je alvast een fijne vakantie!\n"
+        . "U kunt inchecken vanaf 14:00 uur, op de dag van vertrek verwachten we u om 10:00 uur uit te checken.\n\n"
+        . "We wensen u alvast een fijne vakantie!\n\n"
+        . "Met de vriendelijke groeten van team Waterland,\n"
         . "Vakantiepark Waterland";
 }
 
@@ -155,7 +156,7 @@ function createOwnerStayHtml(array $stay): string
 {
     return mailLayout('
             <p style="margin: 0 0 16px;">Beste ' . htmlspecialchars($stay['name']) . ',</p>
-            <p style="margin: 0 0 20px;">Je eigen verblijf in je huisje is vastgelegd. In deze periode wordt je huisje niet aan gasten verhuurd. Hieronder vind je een overzicht.</p>
+            <p style="margin: 0 0 20px;">Uw eigen verblijf in uw huisje is vastgelegd. In deze periode wordt uw huisje niet aan gasten verhuurd. Hieronder vindt u een overzicht over uw verblijf.</p>
 
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">'
                 . mailRow('Reserveringsnummer', $stay['reservation_number'], true)
@@ -165,18 +166,17 @@ function createOwnerStayHtml(array $stay): string
                 . mailTotalRow('Schoonmaakkosten', $stay['cleaning']) . '
             </table>
 
-            <p style="margin: 0;">We wensen je een fijn verblijf!<br>Vakantiepark Waterland</p>');
+            <p style="margin: 0;">We wensen u een fijn verblijf namens team Waterland!</p>');
 }
 
 function createOwnerStayText(array $stay): string
 {
     return "Beste {$stay['name']},\n\n"
-        . "Je eigen verblijf in je huisje is vastgelegd. In deze periode wordt je huisje niet aan gasten verhuurd. Hieronder vind je een overzicht.\n\n"
+        . "Uw eigen verblijf in uw huisje is vastgelegd. In deze periode wordt uw huisje niet aan gasten verhuurd. Hieronder vindt u een overzicht over uw verblijf.\n\n"
         . "Reserveringsnummer: {$stay['reservation_number']}\n"
         . "Huisje: {$stay['house']}\n"
         . "Periode: {$stay['period']}\n"
         . "Huur: geen (eigen huisje)\n"
         . "Schoonmaakkosten: {$stay['cleaning']}\n\n"
-        . "We wensen je een fijn verblijf!\n"
-        . "Vakantiepark Waterland";
+        . "We wensen u een fijn verblijf namens team Waterland!";
 }
