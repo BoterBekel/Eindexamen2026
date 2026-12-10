@@ -113,7 +113,7 @@ if ($isSearching) {
 
                 <div class="search--field">
                     <label for="guests">Aantal personen</label>
-                    <input type="number" id="guests" name="guests" min="1" max="8" value="<?php echo htmlspecialchars($guests); ?>" required>
+                    <input type="number" id="guests" name="guests" min="1" value="<?php echo htmlspecialchars($guests); ?>" required>
                 </div>
 
                 <button class="search--button" type="submit">Zoeken</button>

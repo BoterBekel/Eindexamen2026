@@ -23,6 +23,74 @@ function h(string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+// ---------------------------------------------------------------------------
+// Make an account an owner and link houses to it
+// ---------------------------------------------------------------------------
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'make_owner') {
+    $ownerErrors   = [];
+    $ownerUserId   = filter_input(INPUT_POST, 'owner_user_id', FILTER_VALIDATE_INT);
+    $ownerHouseIds = array_map('intval', (array) ($_POST['owner_house_ids'] ?? []));
+
+    if (!hash_equals($csrf, $_POST['csrf'] ?? '')) {
+        $ownerErrors[] = 'De beveiligingstoken is ongeldig. Vernieuw de pagina en probeer opnieuw.';
+    }
+
+    // the account must exist and may not be an admin (an admin would lose access to this page)
+    $ownerUserCheck = $pdo->prepare('SELECT id, name, role FROM users WHERE id = ?');
+    $ownerUserCheck->execute([$ownerUserId ?: 0]);
+    $ownerUser = $ownerUserCheck->fetch();
+    if (!$ownerUser) {
+        $ownerErrors[] = 'Kies een account.';
+    } elseif ($ownerUser['role'] === 'admin') {
+        $ownerErrors[] = 'Een beheerder kan geen eigenaar worden gemaakt.';
+    }
+
+    // all chosen houses must exist
+    if ($ownerHouseIds) {
+        $ownerPlaceholders = implode(',', array_fill(0, count($ownerHouseIds), '?'));
+        $ownerHouseCheck = $pdo->prepare("SELECT COUNT(*) FROM Houses WHERE id IN ($ownerPlaceholders)");
+        $ownerHouseCheck->execute($ownerHouseIds);
+        if ((int) $ownerHouseCheck->fetchColumn() !== count(array_unique($ownerHouseIds))) {
+            $ownerErrors[] = 'Een van de gekozen huisjes bestaat niet.';
+        }
+    }
+
+    if (!$ownerErrors) {
+        try {
+            $pdo->beginTransaction();
+
+            $ownerRoleUpdate = $pdo->prepare("UPDATE users SET role = 'owner' WHERE id = ?");
+            $ownerRoleUpdate->execute([$ownerUser['id']]);
+
+            if ($ownerHouseIds) {
+                $ownerHouseUpdate = $pdo->prepare("UPDATE Houses SET owner_id = ? WHERE id IN ($ownerPlaceholders)");
+                $ownerHouseUpdate->execute(array_merge([$ownerUser['id']], $ownerHouseIds));
+            }
+
+            $pdo->commit();
+            $_SESSION['owner_flash'] = ['success' => $ownerUser['name'] . ' is nu eigenaar'
+                . ($ownerHouseIds ? ' van ' . count($ownerHouseIds) . ' huisje(s).' : '.')];
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $ownerErrors[] = 'Opslaan is mislukt.';
+        }
+    }
+
+    if ($ownerErrors) {
+        $_SESSION['owner_flash'] = ['errors' => $ownerErrors];
+    }
+
+    // back to the page (without POST), so the reservation form below doesn't handle this request
+    header('Location: index.php#eigenaren');
+    exit;
+}
+
+// message of the owner form after the redirect
+$ownerFlash = $_SESSION['owner_flash'] ?? [];
+unset($_SESSION['owner_flash']);
+
 // Handle form submission for creating or updating reservations
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($csrf, $_POST['csrf'] ?? '')) {
@@ -280,6 +348,26 @@ if ($editId) {
     $edit = $editStmt->fetch();
 }
 
+// data for the owner form: all accounts except admins, all houses with their current owner
+$ownerAccounts = $pdo->query(
+    "SELECT id, name, email, role FROM users WHERE role <> 'admin' ORDER BY name"
+)->fetchAll();
+
+$ownerHouses = $pdo->query(
+    'SELECT h.id, h.type, h.house_number, h.owner_id, u.name AS owner_name
+     FROM Houses h
+     LEFT JOIN users u ON u.id = h.owner_id
+     ORDER BY h.type, h.house_number'
+)->fetchAll();
+
+// overview of the current owners and their houses
+$ownerOverview = [];
+foreach ($ownerHouses as $ownerHouse) {
+    if ($ownerHouse['owner_id']) {
+        $ownerOverview[$ownerHouse['owner_name']][] = $ownerHouse['type'] . '-' . $ownerHouse['house_number'];
+    }
+}
+
 function money($amount): string
 {
     return '&euro; ' . number_format((float) $amount, 2, ',', '.');
@@ -364,6 +452,7 @@ $reservations = $stmt->fetchAll();
             <a href="#inkomsten">Omzet</a>
             <a href="#beschikbaarheid">Beschikbaarheid</a>
             <a href="#bewegingen">Aankomst en vertrek</a>
+            <a href="#eigenaren">Eigenaren</a>
         </nav>
 
         <section id="reserveringen" class="beheerder-card">
@@ -609,6 +698,83 @@ $reservations = $stmt->fetchAll();
                                 <td><?= h($movement['movement']) ?></td>
                                 <td><?= h($movement['type'] . '-' . $movement['house_number']) ?></td>
                                 <td><?= h($movement['guest_name']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- make an account an owner and link houses to it -->
+        <section id="eigenaren" class="beheerder-card">
+            <h2>Eigenaren</h2>
+
+            <?php if (!empty($ownerFlash['success'])): ?>
+                <div class="notice"><?= h($ownerFlash['success']) ?></div>
+            <?php endif; ?>
+            <?php if (!empty($ownerFlash['errors'])): ?>
+                <div class="errors">
+                    <?php foreach ($ownerFlash['errors'] as $ownerError): ?>
+                        <p><?= h($ownerError) ?></p>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <p class="hint">
+                Kies een account en de huisjes die bij dit account horen. Het account wordt eigenaar.
+                Een huisje dat al een andere eigenaar heeft, gaat over naar dit account.
+            </p>
+
+            <form class="reservation-form" method="post" action="index.php#eigenaren">
+                <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+                <input type="hidden" name="action" value="make_owner">
+
+                <label>Account
+                    <select name="owner_user_id" required>
+                        <option value="">Kies een account</option>
+                        <?php foreach ($ownerAccounts as $ownerAccount): ?>
+                            <option value="<?= h((string) $ownerAccount['id']) ?>">
+                                <?= h($ownerAccount['name']) ?> (<?= h($ownerAccount['email']) ?>)<?= $ownerAccount['role'] === 'owner' ? ' - al eigenaar' : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+
+                <fieldset class="owner-houses">
+                    <legend>Huisjes koppelen</legend>
+                    <?php foreach ($ownerHouses as $ownerHouse): ?>
+                        <label class="checkbox">
+                            <input type="checkbox" name="owner_house_ids[]" value="<?= h((string) $ownerHouse['id']) ?>">
+                            <?= h($ownerHouse['type'] . '-' . $ownerHouse['house_number']) ?>
+                            <?php if ($ownerHouse['owner_name']): ?>
+                                <small>(<?= h($ownerHouse['owner_name']) ?>)</small>
+                            <?php endif; ?>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
+
+                <button type="submit">Maak eigenaar en koppel huisjes</button>
+            </form>
+
+            <h3>Huidige eigenaren</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Eigenaar</th>
+                            <th>Huisjes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!$ownerOverview): ?>
+                            <tr>
+                                <td colspan="2">Er zijn nog geen huisjes aan een eigenaar gekoppeld.</td>
+                            </tr>
+                        <?php endif; ?>
+                        <?php foreach ($ownerOverview as $ownerName => $ownerHouseNames): ?>
+                            <tr>
+                                <td><?= h($ownerName) ?></td>
+                                <td><?= h(implode(', ', $ownerHouseNames)) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

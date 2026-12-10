@@ -13,7 +13,7 @@ $stmt = $pdo->prepare("SELECT
                         reservations.reservation_number, 
                         reservations.created_at,
                         houses.type,
-                        houses.capacity,
+                        (houses.single_beds + 2 * houses.double_beds) AS capacity,
                         houses.pets_allowed,
                         houses.appliances
                         FROM reservations JOIN houses ON reservations.house_id = houses.id WHERE tenant_id = :id AND reservations.status != 'cancelled'");
