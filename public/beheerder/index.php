@@ -565,7 +565,7 @@ $reservations = $stmt->fetchAll();
         </section>
 
         <section id="bezetting" class="beheerder-card">
-            <p>Alle komende en lopende bezette periodes:</p>
+            <h3>Alle komende en lopende bezette periodes:</h3>
             <div class="table-wrap">
                 <table>
                     <thead>
