@@ -214,8 +214,8 @@ function checkSearchCriteria(string $arrival, string $departure, string $houseTy
         $errors[] = 'Kies een geldig soort huisje.';
     }
 
-    if (!ctype_digit($guests) || (int) $guests < 1 || (int) $guests > 8) {
-        $errors[] = 'Vul een aantal personen in tussen 1 en 8.';
+    if (!ctype_digit($guests) || (int) $guests < 1) {
+        $errors[] = 'Vul een aantal personen in van minimaal 1.';
     }
 
     return ['errors' => $errors, 'periods' => $periods];
