@@ -34,7 +34,7 @@ $reservations = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="/Eindexamen2026/public/css/stylesheet.css">
 </head>
 
-<body class="">
+<body>
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/Eindexamen2026/public/partials/header.php'; ?>
     <main class="account">
         <?php

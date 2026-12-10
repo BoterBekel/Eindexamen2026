@@ -110,7 +110,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                  WHERE id = ? AND owner_id = ?'
             );
             $statement->execute([$description, $petsAllowed, $singleBeds, $doubleBeds, $house['id'], $ownerId]);
-            $success = 'Je huisje is bijgewerkt.';
+            $success = 'Je huis is bijgewerkt.';
 
             // show the new values
             $house['description']  = $description;
@@ -148,7 +148,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 $statement->execute([$house['id'], $departure->format('Y-m-d'), $arrival->format('Y-m-d')]);
                 if ((int) $statement->fetchColumn() > 0) {
-                    throw new RuntimeException('Je huisje is in (een deel van) deze periode al gereserveerd.');
+                    throw new RuntimeException('Je huis is in (een deel van) deze periode al gereserveerd.');
                 }
 
                 // at most 90 nights per year for the owner
@@ -157,8 +157,8 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $used = $usedNights[$year] ?? 0;
                     if ($used + $nights > OWNER_MAX_NIGHTS_PER_YEAR) {
                         throw new RuntimeException(
-                            'Je mag maximaal ' . OWNER_MAX_NIGHTS_PER_YEAR . ' nachten per jaar in je eigen huisje verblijven. '
-                            . 'In ' . $year . ' heb je er al ' . $used . ' en dit verblijf telt er ' . $nights . ' in ' . $year . '.'
+                            'Je mag maximaal ' . OWNER_MAX_NIGHTS_PER_YEAR . ' nachten per jaar in je eigen huis verblijven. '
+                                . 'In ' . $year . ' heb je er al ' . $used . ' en dit verblijf telt er ' . $nights . ' in ' . $year . '.'
                         );
                     }
                 }
@@ -269,8 +269,20 @@ $thisYear = (int) date('Y');
 // Agenda: one month in a grid, from the current month to the coming months
 // ---------------------------------------------------------------------------
 
-$monthNames   = [1 => 'januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli',
-                      'augustus', 'september', 'oktober', 'november', 'december'];
+$monthNames   = [
+    1 => 'januari',
+    'februari',
+    'maart',
+    'april',
+    'mei',
+    'juni',
+    'juli',
+    'augustus',
+    'september',
+    'oktober',
+    'november',
+    'december'
+];
 $currentMonth = new DateTime('first day of this month 00:00');
 
 // the month to show (?maand=2027-01), never before the current month
@@ -329,7 +341,7 @@ function agendaUrl(array $house, DateTime $month): string
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mijn huisje</title>
+    <title>Mijn huis</title>
     <link rel="stylesheet" href="/Eindexamen2026/public/beheerder/beheerder.css">
     <link rel="stylesheet" href="/Eindexamen2026/public/css/stylesheet.css">
     <link rel="stylesheet" href="/Eindexamen2026/public/eigenaar/eigenaar.css">
@@ -339,14 +351,14 @@ function agendaUrl(array $house, DateTime $month): string
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/Eindexamen2026/public/partials/header.php'; ?>
     <main class="beheerder">
         <?php if ($house === null): ?>
-            <h1>Mijn huisje</h1>
-            <p>Er is nog geen huisje aan je account gekoppeld. Neem contact op met het park.</p>
+            <h1>Mijn huis</h1>
+            <p>Er is nog geen huis aan je account gekoppeld. Neem contact op met het park.</p>
         <?php else: ?>
-            <h1>Mijn huisje: <?= h(houseTypeName($house['type'])) ?> <?= h($house['house_number']) ?></h1>
+            <h1>Mijn huis: <?= h(houseTypeName($house['type'])) ?> <?= h($house['house_number']) ?></h1>
 
             <?php if (count($houses) > 1): ?>
                 <!-- an owner with more than one house chooses the house here -->
-                <nav class="tabs owner--houses" aria-label="Mijn huisjes">
+                <nav class="tabs owner--houses" aria-label="Mijn huiss">
                     <?php foreach ($houses as $ownHouse): ?>
                         <a href="?huis=<?= h($ownHouse['id']) ?>" class="<?= (int) $ownHouse['id'] === (int) $house['id'] ? 'active' : '' ?>">
                             <?= h(houseTypeName($ownHouse['type'])) ?> <?= h($ownHouse['house_number']) ?>
@@ -366,10 +378,10 @@ function agendaUrl(array $house, DateTime $month): string
                 </div>
             <?php endif; ?>
 
-            <nav class="tabs" aria-label="Mijn huisje secties">
+            <nav class="tabs" aria-label="Mijn huis secties">
                 <a href="#omzet">Omzet</a>
                 <a href="#periodes">Verhuurde periodes</a>
-                <a href="#aanpassen">Huisje aanpassen</a>
+                <a href="#aanpassen">huis aanpassen</a>
                 <a href="#reserveren">Zelf verblijven</a>
             </nav>
 
@@ -478,7 +490,7 @@ function agendaUrl(array $house, DateTime $month): string
                     </div>
                 </div>
 
-                <p class="hint">Lopende en komende periodes. Buiten deze periodes is je huisje vrij voor eigen gebruik.</p>
+                <p class="hint">Lopende en komende periodes. Buiten deze periodes is je huis vrij voor eigen gebruik.</p>
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -492,7 +504,7 @@ function agendaUrl(array $house, DateTime $month): string
                         <tbody>
                             <?php if (empty($periods)): ?>
                                 <tr>
-                                    <td colspan="4">Je huisje is de komende tijd nog niet verhuurd.</td>
+                                    <td colspan="4">Je huis is de komende tijd nog niet verhuurd.</td>
                                 </tr>
                             <?php endif; ?>
                             <?php foreach ($periods as $period): ?>
@@ -516,7 +528,7 @@ function agendaUrl(array $house, DateTime $month): string
 
             <!-- change the house -->
             <section id="aanpassen">
-                <h2>Huisje aanpassen</h2>
+                <h2>huis aanpassen</h2>
                 <form class="reservation-form" method="post" action="?huis=<?= h($house['id']) ?>#aanpassen">
                     <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                     <input type="hidden" name="action" value="update_house">
@@ -540,11 +552,11 @@ function agendaUrl(array $house, DateTime $month): string
 
             <!-- reserve the own house -->
             <section id="reserveren">
-                <h2>Zelf verblijven in je huisje</h2>
+                <h2>Zelf verblijven in je huis</h2>
                 <p class="hint">
-                    Je kunt op elke dag aankomen en vertrekken, zolang je huisje in die periode vrij is.
+                    Je kunt op elke dag aankomen en vertrekken, zolang je huis in die periode vrij is.
                     Je betaalt geen huur, alleen de schoonmaakkosten (<?= h(formatMoney(CLEANING_PRICES[$house['type']])) ?>).
-                    Je mag maximaal <?= OWNER_MAX_NIGHTS_PER_YEAR ?> nachten per jaar zelf in je huisje verblijven.
+                    Je mag maximaal <?= OWNER_MAX_NIGHTS_PER_YEAR ?> nachten per jaar zelf in je huis verblijven.
                 </p>
                 <p class="owner--nights">
                     Eigen gebruik in <?= $thisYear ?>: <strong><?= h($usedNights[$thisYear] ?? 0) ?> van de <?= OWNER_MAX_NIGHTS_PER_YEAR ?> nachten</strong>

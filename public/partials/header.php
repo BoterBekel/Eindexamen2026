@@ -1,6 +1,6 @@
 <header id="all--header">
-    <nav class="header--inner">
-        <ul class="header--links">
+    <nav class="header--inner" id="header--nav">
+        <ul class="header--links" id="header--home">
             <li><a href="/Eindexamen2026/public/home.php">Home</a></li>
         </ul>
         <a class="header--title" href="/Eindexamen2026/public/home.php">Vakantiepark Waterland</a>

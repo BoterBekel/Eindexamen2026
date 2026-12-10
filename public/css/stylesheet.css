@@ -416,17 +416,43 @@ a:hover {
     max-width: 640px;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1000px) {
     .search--form {
         grid-template-columns: 1fr 1fr;
     }
-
     .search--button {
         grid-column: 1 / -1;
     }
+}
 
+@media (max-width: 800px) {
     .booking--columns {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    #header--nav {
+        display: flex;
+    }
+
+    .header--links {
+        align-self: end;
+        justify-self: end;
+    }
+
+    #header--home {
+        display: none;
+    }
+
+    .header--title {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .footer--inner {
+        flex-direction: column;
+        text-align: center;
     }
 }
 
@@ -519,22 +545,6 @@ a:hover {
 .footer--name {
     font-weight: bold;
     color: #fff;
-}
-
-@media (max-width: 600px) {
-    .header--inner {
-        grid-template-columns: 1fr auto;
-    }
-
-    .header--title {
-        grid-column: 1 / -1;
-        grid-row: 1;
-    }
-
-    .footer--inner {
-        flex-direction: column;
-        text-align: center;
-    }
 }
 
 /* ---------- login and register (login.php, register.php) ---------- */
