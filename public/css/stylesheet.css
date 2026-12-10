@@ -47,9 +47,14 @@ a:hover {
     padding: 8px 16px;
     border: 1px solid #1b4a66;
     border-radius: 6px;
-    background: #fff;
-    color: #1b4a66;
+    background: #1b4a66;
+    color: #fff;
+    font-weight: bold;
     cursor: pointer;
+}
+
+.search--account button:hover {
+    background: #133a51;
 }
 
 .search--panel {
@@ -659,4 +664,35 @@ a:hover {
     border-left: 4px solid #c0392b;
     background: #fdecea;
     color: #8e2a20;
+}
+
+/* ---------- background photo (only on the homepage, home.php) ---------- */
+.home--background {
+    position: relative;
+}
+
+/* the photo covers the page from header to footer and scrolls with it */
+.home--background::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/Eindexamen2026/public/src/img/vakantiepark-waterland.jpg") center / cover no-repeat;
+}
+
+/* a layer on top of the photo that blurs it (without blurry edges) */
+.home--background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); /* Safari */
+}
+
+/* clearer borders around the found houses */
+.home--background .house--card {
+    border-color: #9fb6c6;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 1px 4px rgba(27, 74, 102, 0.12);
 }

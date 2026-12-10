@@ -70,7 +70,7 @@ if ($isSearching) {
     <link rel="stylesheet" type="text/css" href="/Eindexamen2026/public/css/stylesheet.css">
 </head>
 
-<body class="body">
+<body class="body home--background">
     <?php require_once $_SERVER["DOCUMENT_ROOT"] . "/Eindexamen2026/public/partials/header.php"; ?>
     <main class="search--main">
         <!-- the login button is in the header, only admins and house owners get an extra button here -->

@@ -66,5 +66,6 @@ function orderRequireCustomer(string $location = 'home'): void
         // test
     } else {
         header('Location: ' . $location . '.php');
+        exit;
     }
 }

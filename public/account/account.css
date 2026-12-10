@@ -13,3 +13,92 @@ body {
 footer {
     margin-top: auto;
 }
+
+/* ---------- overview of the reservations (same style as the owner page) ---------- */
+/* use the full 1100px, also inside the flex layout of the body */
+.account {
+    width: 100%;
+}
+
+.account h1 {
+    color: #1b4a66;
+}
+
+/* two reservations next to each other, one on a small screen */
+.account-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+    gap: 20px;
+    margin-top: 8px;
+}
+
+.account-list .account-card,
+.account .account-card {
+    margin: 0;
+    border-radius: 8px;
+}
+
+.account-card--header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e4eef4;
+}
+
+.account .account-card--header h2 {
+    margin: 0;
+    color: #1b4a66;
+}
+
+.account-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+}
+
+.account-details dt {
+    font-weight: bold;
+    color: #555;
+}
+
+.account-price {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 2px solid #1b4a66;
+    font-weight: bold;
+}
+
+.account-price strong {
+    font-size: 1.4em;
+    color: #1b4a66;
+}
+
+.account-empty {
+    margin-bottom: 16px;
+}
+
+.account-button {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: #1b4a66;
+    color: #fff;
+    font-weight: bold;
+}
+
+.account-button:hover {
+    background: #133a51;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .account-list {
+        grid-template-columns: 1fr;
+    }
+}
