@@ -25,7 +25,7 @@ function isLoggedIn(): bool
 }
 
 // Redirect to login page if not logged in
-function requireLogin(string $location = 'homepage'): void
+function requireLogin(string $location = 'home'): void
 {
     if (!isLoggedIn()) {
         header('Location: ' . $location . '.php');
@@ -43,7 +43,7 @@ function requireLogin(string $location = 'homepage'): void
 // }
 
 // Redirect to front page if logged in, but not an admin.
-function requireAdmin(string $location = 'homepage'): void
+function requireAdmin(string $location = 'home'): void
 {
     if (!isLoggedIn() || currentUser()['role'] !== 'admin') {
         header('Location: ' . $location . '.php');
@@ -52,7 +52,7 @@ function requireAdmin(string $location = 'homepage'): void
 }
 
 // Redirect to front page if not logged in as a house owner.
-function requireOwner(string $location = 'homepage'): void
+function requireOwner(string $location = 'home'): void
 {
     if (!isLoggedIn() || currentUser()['role'] !== 'owner') {
         header('Location: ' . $location . '.php');

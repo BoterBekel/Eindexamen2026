@@ -80,7 +80,11 @@ if ($isSearching) {
             </div>
         <?php elseif (isLoggedIn() && currentUser()['role'] === 'owner'): ?>
             <div class="search--account">
-                <a href="/Eindexamen2026/public/eigenaar"><button>Mijn huis</button></a>
+                <a href="/Eindexamen2026/public/eigenaar"><button>Mijn Huis</button></a>
+            </div>
+        <?php elseif (isLoggedIn() && currentUser()['role'] === 'customer'): ?>
+            <div class="search--account">
+                <a href="/Eindexamen2026/public/account"><button>Mijn Account</button></a>
             </div>
         <?php endif; ?>
 
