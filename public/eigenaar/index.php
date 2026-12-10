@@ -264,6 +264,63 @@ function countNights(string $start, string $end): int
 }
 
 $thisYear = (int) date('Y');
+
+// ---------------------------------------------------------------------------
+// Agenda: one month in a grid, from the current month to the coming months
+// ---------------------------------------------------------------------------
+
+$monthNames   = [1 => 'januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli',
+                      'augustus', 'september', 'oktober', 'november', 'december'];
+$currentMonth = new DateTime('first day of this month 00:00');
+
+// the month to show (?maand=2027-01), never before the current month
+$calendarMonth = DateTime::createFromFormat('!Y-m', $_GET['maand'] ?? '') ?: clone $currentMonth;
+if ($calendarMonth < $currentMonth) {
+    $calendarMonth = clone $currentMonth;
+}
+$calendarEnd   = (clone $calendarMonth)->modify('first day of next month');
+$previousMonth = (clone $calendarMonth)->modify('-1 month');
+$nextMonth     = (clone $calendarMonth)->modify('+1 month');
+
+// every day of the month: is the night rented, the own stay of the owner or free,
+// and does a guest arrive or leave that day
+$calendarDays = [];
+if ($house !== null) {
+    $statement = $pdo->prepare(
+        "SELECT DATE(start_date) AS start_day, DATE(end_date) AS end_day, (tenant_id = ?) AS own_use
+         FROM reservations
+         WHERE house_id = ? AND status <> 'cancelled'
+           AND DATE(start_date) < ? AND DATE(end_date) >= ?"
+    );
+    $statement->execute([$ownerId, $house['id'], $calendarEnd->format('Y-m-d'), $calendarMonth->format('Y-m-d')]);
+    $monthReservations = $statement->fetchAll();
+
+    $today = new DateTime('today');
+    for ($day = clone $calendarMonth; $day < $calendarEnd; $day->modify('+1 day')) {
+        $date = $day->format('Y-m-d');
+        $info = ['date' => clone $day, 'status' => 'free', 'arrival' => false, 'departure' => false, 'past' => $day < $today];
+
+        foreach ($monthReservations as $reservation) {
+            // the night of this day is taken (the departure day itself is free again from 14:00)
+            if ($reservation['start_day'] <= $date && $date < $reservation['end_day']) {
+                $info['status'] = $reservation['own_use'] ? 'own' : 'rented';
+            }
+            if ($reservation['start_day'] === $date) {
+                $info['arrival'] = true;
+            }
+            if ($reservation['end_day'] === $date) {
+                $info['departure'] = true;
+            }
+        }
+        $calendarDays[] = $info;
+    }
+}
+
+// link to another month of the agenda
+function agendaUrl(array $house, DateTime $month): string
+{
+    return '?huis=' . $house['id'] . '&maand=' . $month->format('Y-m') . '#periodes';
+}
 ?>
 
 <!DOCTYPE html>
@@ -367,6 +424,60 @@ $thisYear = (int) date('Y');
             <!-- rented periods (only dates, no personal data of guests) -->
             <section id="periodes">
                 <h2>Verhuurde periodes</h2>
+
+                <!-- agenda: one month in a grid -->
+                <div class="agenda">
+                    <div class="agenda--header">
+                        <?php if ($calendarMonth > $currentMonth): ?>
+                            <a class="agenda--nav" href="<?= h(agendaUrl($house, $previousMonth)) ?>">&lsaquo; <?= h($monthNames[(int) $previousMonth->format('n')]) ?></a>
+                        <?php else: ?>
+                            <span class="agenda--nav agenda--nav-disabled">&lsaquo; <?= h($monthNames[(int) $previousMonth->format('n')]) ?></span>
+                        <?php endif; ?>
+
+                        <h3><?= h($monthNames[(int) $calendarMonth->format('n')] . ' ' . $calendarMonth->format('Y')) ?></h3>
+
+                        <a class="agenda--nav" href="<?= h(agendaUrl($house, $nextMonth)) ?>"><?= h($monthNames[(int) $nextMonth->format('n')]) ?> &rsaquo;</a>
+                    </div>
+
+                    <div class="agenda--grid">
+                        <?php foreach (['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'] as $weekday): ?>
+                            <div class="agenda--weekday"><?= $weekday ?></div>
+                        <?php endforeach; ?>
+
+                        <!-- empty cells before the first day (monday is the first column) -->
+                        <?php for ($i = 1; $i < (int) $calendarMonth->format('N'); $i++): ?>
+                            <div class="agenda--empty"></div>
+                        <?php endfor; ?>
+
+                        <?php foreach ($calendarDays as $day): ?>
+                            <?php
+                            $labels = ['free' => 'Vrij', 'rented' => 'Verhuurd', 'own' => 'Eigen gebruik'];
+                            $events = [];
+                            if ($day['departure']) {
+                                $events[] = 'Vertrek 10:00';
+                            }
+                            if ($day['arrival']) {
+                                $events[] = 'Aankomst 14:00';
+                            }
+                            ?>
+                            <div class="agenda--day agenda--<?= $day['status'] ?><?= $day['past'] ? ' agenda--past' : '' ?>"
+                                title="<?= h(formatDate($day['date']) . ': ' . $labels[$day['status']] . ($events ? ' (' . implode(', ', $events) . ')' : '')) ?>">
+                                <span class="agenda--number"><?= $day['date']->format('j') ?></span>
+                                <?php foreach ($events as $event): ?>
+                                    <span class="agenda--event"><?= h($event) ?></span>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="agenda--legend">
+                        <span><i class="agenda--free"></i> Vrij</span>
+                        <span><i class="agenda--rented"></i> Verhuurd</span>
+                        <span><i class="agenda--own"></i> Eigen gebruik</span>
+                        <span><i class="agenda--past"></i> Voorbij</span>
+                    </div>
+                </div>
+
                 <p class="hint">Lopende en komende periodes. Buiten deze periodes is je huisje vrij voor eigen gebruik.</p>
                 <div class="table-wrap">
                     <table>

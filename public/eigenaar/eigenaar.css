@@ -35,3 +35,131 @@
     outline: 2px solid #1b4a66;
     outline-offset: 2px;
 }
+
+/* ---------- agenda: one month in a grid ---------- */
+.agenda {
+    margin-bottom: 24px;
+}
+
+.agenda--header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.agenda--header h3 {
+    margin: 0;
+    color: #1b4a66;
+    text-transform: capitalize;
+}
+
+.agenda--nav {
+    display: inline-block;
+    min-width: 130px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: #1b4a66;
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+}
+
+.agenda--nav:hover {
+    background: #133a51;
+    text-decoration: none;
+}
+
+.agenda--nav-disabled,
+.agenda--nav-disabled:hover {
+    background: #ddd;
+    color: #999;
+}
+
+.agenda--grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.agenda--weekday {
+    padding: 6px 0;
+    background: #e4eef4;
+    color: #1b4a66;
+    font-weight: bold;
+    text-align: center;
+}
+
+.agenda--day {
+    min-height: 72px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.agenda--number {
+    font-weight: bold;
+}
+
+.agenda--event {
+    font-size: 0.75em;
+    color: #333;
+}
+
+/* colors: the same as the labels in the table below */
+.agenda--free {
+    background: rgba(76, 175, 80, 0.25);
+}
+
+.agenda--rented {
+    background: rgba(230, 126, 34, 0.5);
+}
+
+.agenda--own {
+    background: rgba(27, 74, 102, 0.25);
+}
+
+.agenda--past {
+    background: #eee;
+    color: #999;
+}
+
+.agenda--past .agenda--event {
+    color: #999;
+}
+
+.agenda--legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.agenda--legend i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    border-radius: 3px;
+    vertical-align: middle;
+}
+
+@media (max-width: 700px) {
+    .agenda--day {
+        min-height: 48px;
+        padding: 4px;
+    }
+
+    .agenda--event {
+        display: none;
+    }
+
+    .agenda--nav {
+        min-width: 0;
+    }
+}
+

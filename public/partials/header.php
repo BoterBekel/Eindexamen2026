@@ -7,9 +7,9 @@
         <ul class="header--links">
             <?php if (isset($_SESSION['user_name'])): ?>
                 <li class="header--user"><?php echo htmlspecialchars($_SESSION['user_name']); ?></li>
-                <li><a class="header--button" href="/Eindexamen2026/public/logout.php">Log Uit</a></li>
+                <li><a class="header--button" href="/Eindexamen2026/public/logout.php">Log uit</a></li>
             <?php else: ?>
-                <li><a class="header--button" href="/Eindexamen2026/public/login.php">Log In</a></li>
+                <li><a class="header--button" href="/Eindexamen2026/public/login.php">Log in</a></li>
             <?php endif; ?>
         </ul>
     </nav>

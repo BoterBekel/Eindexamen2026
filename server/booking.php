@@ -79,6 +79,13 @@ function houseTypeName(string $type): string
     return $names[$type] ?? $type;
 }
 
+// the photo of a house type (in public/src/img)
+function housePhoto(string $type): string
+{
+    $photos = ['T' => 'blokhut.webp', 'W' => 'stenen-huis.jpg'];
+    return '/Eindexamen2026/public/src/img/' . ($photos[$type] ?? '');
+}
+
 // format an amount as euros, e.g. € 1.234,00
 function formatMoney(float $amount): string
 {
@@ -219,9 +226,10 @@ function checkSearchCriteria(string $arrival, string $departure, string $houseTy
 function findAvailableHouses(PDO $pdo, string $arrival, string $departure, int $guests,
                              string $houseType, bool $hasPet, ?int $houseId = null): array
 {
-    $sql = "SELECT * FROM Houses h
+    // the number of persons depends on the beds: 1 per single bed, 2 per double bed
+    $sql = "SELECT h.*, (h.single_beds + 2 * h.double_beds) AS capacity FROM Houses h
             WHERE h.is_rentable = TRUE
-              AND h.capacity >= ?
+              AND (h.single_beds + 2 * h.double_beds) >= ?
               AND NOT EXISTS (
                   SELECT 1 FROM reservations r
                   WHERE r.house_id = h.id

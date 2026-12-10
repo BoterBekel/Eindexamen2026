@@ -118,7 +118,7 @@ if (!isset($_GET['reservation'])) {
                     $others = findAvailableHouses($pdo, $arrival, $departure, (int) $guests, $chosen['type'], $hasPet);
                     foreach ($others as $other) {
                         if (
-                            $other['capacity'] == $chosen['capacity'] && $other['pets_allowed'] == $chosen['pets_allowed']
+                            $other['pets_allowed'] == $chosen['pets_allowed']
                             && $other['double_beds'] == $chosen['double_beds'] && $other['single_beds'] == $chosen['single_beds']
                         ) {
                             $house = $other;
@@ -428,6 +428,8 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="booking--columns">
                 <!-- information about the house -->
                 <section class="search--panel">
+                    <img class="booking--photo" src="<?php echo htmlspecialchars(housePhoto($house['type'])); ?>"
+                        alt="Foto van een <?php echo htmlspecialchars(strtolower(houseTypeName($house['type']))); ?>">
                     <span class="house--type house--type-<?php echo htmlspecialchars($house['type']); ?>"><?php echo htmlspecialchars($house['type']); ?>-huis</span>
                     <h1 class="booking--title">
                         <?php if ($hasPreference): ?>
@@ -588,7 +590,7 @@ if ($house !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                         <?php endif; ?>
 
-                        <button class="house--book" type="submit">Reservering bevestigen (<?php echo formatMoney($price['total']); ?>)</button>
+                        <button class="house--book" type="submit">Reservering bevestigen</button>
                     </form>
                 </section>
             </div>
