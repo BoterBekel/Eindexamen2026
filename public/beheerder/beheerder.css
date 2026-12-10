@@ -1,4 +1,5 @@
-.beheerder {
+.beheerder,
+.account {
     max-width: 1100px;
     margin: 0 auto;
     padding: 24px;
@@ -6,11 +7,15 @@
 
 .beheerder h1,
 .beheerder h2,
-.beheerder h3 {
+.beheerder h3,
+.account h1,
+.account h2,
+.account h3 {
     margin-bottom: 16px;
 }
 
-.beheerder section {
+.beheerder section,
+.account section {
     margin: 24px 0;
     padding: 20px;
     border: 1px solid #ccc;
@@ -84,24 +89,29 @@
     overflow-x: auto;
 }
 
-.beheerder table {
+.beheerder table,
+.account table {
     width: 100%;
     border-collapse: collapse;
 }
 
 .beheerder th,
-.beheerder td {
+.beheerder td,
+.account th,
+.account td {
     padding: 8px;
     border: 1px solid #ddd;
     text-align: left;
 }
 
-.beheerder th {
+.beheerder th,
+.account th {
     background: #e4eef4;
     color: #1b4a66;
 }
 
-.beheerder tbody tr:hover td {
+.beheerder tbody tr:hover td,
+.account tbody tr:hover td {
     background: #f2f7fa;
 }
 
@@ -137,7 +147,8 @@
     color: #555;
 }
 
-.beheerder-card {
+.beheerder-card,
+.account-card {
     max-height: 90vh;
     overflow-y: auto; /* Enables vertical scrolling */
     padding: 5px 0;
